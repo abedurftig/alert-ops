@@ -5,7 +5,7 @@ Collects every notification from a Prometheus **Alertmanager** webhook receiver 
 1. **Flapping statistics**: you choose which labels to group alerts by (for example `alertname, namespace, container`). For each group, the app shows how many times the alert *started firing* in the last 24h, 7d or 30d, with a trend chart.
 2. **Sticky alerts**: a rule can mark alerts as sticky. When Alertmanager sends `resolved` for a sticky alert, it moves to *Awaiting manual resolve* and stays there until an operator resolves it in the UI. The operator's name, the time and an optional comment are recorded.
 
-Stack: Spring Boot 4.2, Java 25, PostgreSQL (Flyway, Spring JDBC), Thymeleaf + HTMX 2, Keycloak (OIDC + JWT).
+Stack: Spring Boot 4.2, Java 25, PostgreSQL (Flyway, Spring JDBC), Thymeleaf + HTMX 4, Keycloak (OIDC + JWT).
 
 ## How it works
 

@@ -15,7 +15,7 @@
 	<description>Aggregates and handles Prometheus Alertmanager notifications</description>
 	<properties>
 		<java.version>25</java.version>
-		<htmx.version>2.0.11</htmx.version>
+		<htmx.version>4.0.2</htmx.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -68,12 +68,12 @@
 			<artifactId>webjars-locator-lite</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-docker-compose</artifactId>
-			<scope>runtime</scope>
-			<optional>true</optional>
-		</dependency>
+<!--		<dependency>-->
+<!--			<groupId>org.springframework.boot</groupId>-->
+<!--			<artifactId>spring-boot-docker-compose</artifactId>-->
+<!--			<scope>runtime</scope>-->
+<!--			<optional>true</optional>-->
+<!--		</dependency>-->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>

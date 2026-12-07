@@ -8,6 +8,8 @@
   <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
   <link rel="stylesheet" th:href="@{/css/app.css}">
+  <!-- Like htmx 2: don't swap error responses (htmx 4 swaps everything except 204/304 by default). -->
+  <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
   <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
   <script th:src="@{/js/app.js}" defer></script>
 </head>

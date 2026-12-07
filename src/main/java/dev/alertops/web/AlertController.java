@@ -49,7 +49,9 @@ class AlertController {
 			RedirectAttributes redirect) {
 		boolean resolved = this.resolveService.resolve(id, authentication.getName(), comment);
 		if (Htmx.isHtmx(request)) {
-			response.setHeader("HX-Trigger", "alert-resolved");
+			// htmx 4 fires HX-Trigger events on the source element after the swap; the form is gone
+			// by then, so target body explicitly for the active list's "from:body" listener.
+			response.setHeader("HX-Trigger", "{\"alert-resolved\": {\"target\": \"body\"}}");
 			return "fragments :: empty";
 		}
 		redirect.addFlashAttribute("flash", resolved ? "Alert resolved." : "Alert was already closed.");

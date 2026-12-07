@@ -5,15 +5,15 @@
   const csrfHeader = document.querySelector('meta[name="csrf-header"]');
 
   // Send the CSRF token with every HTMX request (Spring Security checks it on non-GET requests).
-  document.body.addEventListener('htmx:configRequest', (event) => {
+  document.body.addEventListener('htmx:config:request', (event) => {
     if (csrfToken && csrfHeader) {
-      event.detail.headers[csrfHeader.content] = csrfToken.content;
+      event.detail.ctx.request.headers[csrfHeader.content] = csrfToken.content;
     }
   });
 
   // The session expired or the IdP redirect could not be followed by XHR: reload to log in again.
-  document.body.addEventListener('htmx:responseError', (event) => {
-    const status = event.detail.xhr.status;
+  document.body.addEventListener('htmx:response:error', (event) => {
+    const status = event.detail.ctx.response.status;
     if (status === 401) {
       window.location.reload();
     }

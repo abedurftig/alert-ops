@@ -79,7 +79,7 @@ TOKEN=$(token)
 case "$mode" in
   flap)
     count="${2:-5}"
-    labels='{"alertname":"KubePodCrashLooping","namespace":"payments","container":"api","pod":"api-7d9f8b6c5-x2x9k","severity":"warning"}'
+    labels='{"alertname":"KubePodCrashLooping","namespace":"test-namespace","container":"api","pod":"api-7d9f8b6c5-x2x9k","severity":"warning"}'
     echo "Flapping KubePodCrashLooping $count times"
     for ((i = count; i >= 1; i--)); do
       start=$(ts $((i * 1800)))
@@ -89,7 +89,7 @@ case "$mode" in
     done
     ;;
   sticky)
-    labels='{"alertname":"DiskFailure","instance":"node-1:9100","namespace":"storage","severity":"critical"}'
+    labels='{"alertname":"DiskFailure","instance":"node-1:9100","namespace":"checkout","severity":"critical"}'
     start=$(ts 900)
     echo "DiskFailure fires and resolves (stays open if a sticky rule matches)"
     send firing   disk-node-1 "$start" "$ZERO"   "$labels" "SMART reports failing disk on node-1."

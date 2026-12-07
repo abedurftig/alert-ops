@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class UiIntegrationTest extends IntegrationTest {
+class  UiIntegrationTest extends IntegrationTest {
 
 	private static final Map<String, String> DISK = Map.of("alertname", "DiskFailure", "instance", "node-1",
 			"namespace", "storage", "severity", "critical");
@@ -164,7 +164,7 @@ class UiIntegrationTest extends IntegrationTest {
 				.with(user("operator"))
 				.with(csrf()))
 			.andExpect(status().isOk())
-			.andExpect(header().string("HX-Trigger", "alert-resolved"));
+			.andExpect(header().string("HX-Trigger", "{\"alert-resolved\": {\"target\": \"body\"}}"));
 		String state = this.jdbc.sql("select state from alert_occurrence where id = :id")
 			.param("id", id)
 			.query(String.class)

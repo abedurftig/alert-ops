@@ -25,7 +25,7 @@
           <td class="payload-cell">
             <details>
               <summary>JSON</summary>
-              <div th:hx-get="@{/notifications/{id}/payload(id=${n.id()})}" hx-trigger="toggle once from:closest details"
+              <div th:hx-get="@{/notifications/{id}/payload(id=${n.id()})}" hx-trigger="toggle once from:'closest details'"
                    hx-swap="innerHTML" class="muted small">Loading…</div>
             </details>
           </td>

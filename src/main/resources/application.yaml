@@ -5,9 +5,11 @@ spring:
     url: ${ALERTOPS_DB_URL:jdbc:postgresql://localhost:5433/alertops}
     username: ${ALERTOPS_DB_USER:alertops}
     password: ${ALERTOPS_DB_PASSWORD:alertops}
-  docker:
-    compose:
-      lifecycle-management: start-only
+  flyway:
+    locations: classpath:db/migration,classpath:db/examples
+#  docker:
+#    compose:
+#      lifecycle-management: start-only
   threads:
     virtual:
       enabled: true
@@ -57,11 +59,3 @@ management:
     health:
       probes:
         enabled: true
-
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-  flyway:
-    locations: classpath:db/migration,classpath:db/examples
