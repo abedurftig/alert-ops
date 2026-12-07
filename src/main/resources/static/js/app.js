@@ -19,6 +19,22 @@
     }
   });
 
+  // Color theme switcher: "system" follows the OS, "light"/"dark" override it (saved per browser).
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect) {
+    const root = document.documentElement;
+    themeSelect.value = root.dataset.theme || 'system';
+    themeSelect.addEventListener('change', () => {
+      const theme = themeSelect.value;
+      try {
+        if (theme === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', theme);
+      } catch (e) { /* storage unavailable: apply for this page only */ }
+      if (theme === 'system') delete root.dataset.theme;
+      else root.dataset.theme = theme;
+    });
+  }
+
   // Whole table rows in the aggregation view link to the group detail.
   document.body.addEventListener('click', (event) => {
     const row = event.target.closest('tr[data-href]');

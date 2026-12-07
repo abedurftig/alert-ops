@@ -23,8 +23,33 @@
   color-scheme: light;
 }
 
+/* Dark palette: chosen explicitly (data-theme="dark"), or following the OS when no theme is set.
+   Keep the two blocks below in sync. */
+:root[data-theme="dark"] {
+  --bg: #11151c;
+  --surface: #181d26;
+  --surface-2: #202633;
+  --border: #2c3442;
+  --text: #e3e8ef;
+  --muted: #97a2b4;
+  --accent: #7d9bff;
+  --accent-contrast: #0b1020;
+  --firing: #ff7b72;
+  --firing-bg: #3a1b1a;
+  --awaiting: #f2b555;
+  --awaiting-bg: #3a2c12;
+  --resolved: #6fd08c;
+  --resolved-bg: #15301e;
+  --manual: #b3a6ff;
+  --manual-bg: #26214a;
+  --sticky: #c49bff;
+  --danger: #ff7b72;
+  --shadow: none;
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #11151c;
     --surface: #181d26;
     --surface-2: #202633;
@@ -96,6 +121,7 @@ h2 { font-size: 15px; margin: 24px 0 8px; }
 .user-name { color: var(--text); }
 .role { font-size: 11px; border: 1px solid var(--border); border-radius: 99px; padding: 0 8px; }
 .user form { margin: 0; }
+.theme-toggle { width: auto; min-height: 28px; padding: 2px 28px 2px 10px; font-size: 13px; background-position: right 8px center; }
 
 /* ---------- Layout ---------- */
 .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; flex: 1; }

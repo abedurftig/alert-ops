@@ -7,6 +7,15 @@
   <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
   <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <!-- Apply the saved color theme before first paint to avoid a flash of the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) { /* storage unavailable: follow the OS */ }
+    })();
+  </script>
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <!-- Like htmx 2: don't swap error responses (htmx 4 swaps everything except 204/304 by default). -->
   <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
@@ -26,6 +35,11 @@
     <a th:href="@{/notifications}" th:classappend="${#strings.startsWith(currentPath, '/notifications')} ? 'active'">Notifications</a>
   </nav>
   <div class="user">
+    <select id="theme-select" class="theme-toggle" aria-label="Color theme">
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
     <span class="user-name" th:text="${currentUser.displayName()}">user</span>
     <span class="role" th:text="${currentUser.admin()} ? 'admin' : (${currentUser.operator()} ? 'operator' : 'viewer')">viewer</span>
     <form th:action="@{/logout}" method="post">
