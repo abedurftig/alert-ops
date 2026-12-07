@@ -41,6 +41,36 @@
             "access.token.claim": "true",
             "userinfo.token.claim": "true"
           }
+        },
+        {
+          "name": "clusters",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "clusters",
+            "claim.name": "clusters",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "namespaces",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "namespaces",
+            "claim.name": "namespaces",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
         }
       ]
     },
@@ -70,6 +100,12 @@
           }
         }
       ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "team-checkout-eu",
+      "attributes": { "clusters": ["prod-eu"], "namespaces": ["checkout"] }
     }
   ],
   "users": [
@@ -102,6 +138,17 @@
       "lastName": "Admin",
       "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
       "realmRoles": ["admin"]
+    },
+    {
+      "username": "scoped-operator",
+      "enabled": true,
+      "email": "scoped-operator@alert-ops.local",
+      "emailVerified": true,
+      "firstName": "Scoped",
+      "lastName": "Operator",
+      "credentials": [{ "type": "password", "value": "scoped-operator", "temporary": false }],
+      "realmRoles": ["operator"],
+      "groups": ["/team-checkout-eu"]
     },
     {
       "username": "service-account-alertmanager",

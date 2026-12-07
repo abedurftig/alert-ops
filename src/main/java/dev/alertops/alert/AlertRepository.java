@@ -152,20 +152,20 @@ public class AlertRepository {
 
 	/**
 	 * Distinct values of one label among open occurrences and those that started since the
-	 * given instant, for filter dropdowns.
+	 * given instant, restricted to the access scope, for filter dropdowns.
 	 */
-	public List<String> distinctLabelValues(String label, Instant since, int limit) {
+	public List<String> distinctLabelValues(String label, Instant since, AccessScope scope, int limit) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("label", label);
+		params.put("since", Sql.ts(since));
+		params.put("limit", limit);
 		return this.jdbc.sql("""
 				select distinct o.labels ->> :label as v
 				  from alert_occurrence o
 				 where o.labels ->> :label is not null
 				   and (o.starts_at >= :since or o.state in ('FIRING', 'AWAITING_MANUAL_RESOLVE'))
-				 order by v
-				 limit :limit
-				""")
-			.param("label", label)
-			.param("since", Sql.ts(since))
-			.param("limit", limit)
+				""" + scope.sqlCondition(params) + " order by v limit :limit")
+			.params(params)
 			.query(String.class)
 			.list();
 	}
@@ -204,14 +204,17 @@ public class AlertRepository {
 			.update() == 1;
 	}
 
-	/** Labels of occurrences that started since the given instant, for rule previews and re-application. */
-	public List<LabelSample> findLabelsSince(Instant since, int limit) {
-		return this.jdbc.sql("""
-				select id, alertname, labels, rule_id, state from alert_occurrence
-				 where starts_at >= :since order by starts_at desc limit :limit
-				""")
-			.param("since", Sql.ts(since))
-			.param("limit", limit)
+	/**
+	 * Labels of occurrences within the access scope that started since the given instant,
+	 * for rule previews and re-application.
+	 */
+	public List<LabelSample> findLabelsSince(Instant since, AccessScope scope, int limit) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("since", Sql.ts(since));
+		params.put("limit", limit);
+		return this.jdbc.sql("select o.id, o.alertname, o.labels, o.rule_id, o.state from alert_occurrence o"
+				+ " where o.starts_at >= :since" + scope.sqlCondition(params) + " order by o.starts_at desc limit :limit")
+			.params(params)
 			.query((rs, i) -> new LabelSample(rs.getLong("id"), rs.getString("alertname"),
 					this.json.readStringMap(rs.getString("labels")), Sql.nullableLong(rs, "rule_id"),
 					AlertState.valueOf(rs.getString("state"))))

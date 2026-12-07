@@ -50,6 +50,7 @@ Open http://localhost:8080 and log in with one of the demo users from the import
 | `viewer` | `viewer` | viewer | see everything |
 | `operator` | `operator` | operator | + resolve sticky alerts |
 | `admin` | `admin` | admin | + manage rules |
+| `scoped-operator` | `scoped-operator` | operator | like `operator`, but only cluster `prod-eu`, namespace `checkout` (group `team-checkout-eu`) |
 
 Send some sample alerts:
 
@@ -60,6 +61,16 @@ scripts/send-test-alert.sh prod-us firing   # one alert that stays firing
 ```
 
 The Keycloak admin console is at http://localhost:8180 (`admin` / `admin`).
+
+## Cluster and namespace access
+
+Users can be restricted to certain clusters and namespaces with two ID token claims, `clusters` and `namespaces` (lists of strings). In Keycloak, set them as attributes on a group (or a user) and add a *User Attribute* mapper per claim to the `alert-ops-ui` client with *Multivalued*, *Aggregate attribute values* and *Add to ID token* switched on (see `docker/keycloak/alert-ops-realm.json`). Aggregation merges the values of all of the user's groups.
+
+* A user sees an alert only if its `cluster` label is in `clusters` **and** its `namespace` label is in `namespaces`.
+* A missing or empty claim leaves that dimension unrestricted; users without either claim see everything.
+* When a dimension is restricted, alerts without that label are hidden.
+* It applies everywhere: active alerts, aggregations (and bulk resolve), alert pages and resolving (other alerts answer 404), filter dropdowns, rule previews and the Events page, which only lists webhook calls whose alerts are all in scope. Rules themselves are global.
+* Claims are read at login, so changes in Keycloak take effect at the user's next login.
 
 ## Connecting Alertmanager
 

@@ -1,5 +1,6 @@
 package dev.alertops.rule;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.web.Htmx;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -57,8 +58,8 @@ class RuleController {
 	}
 
 	@PostMapping("/rules/preview")
-	String preview(@ModelAttribute("rule") RuleForm form, Model model) {
-		model.addAttribute("preview", this.rules.preview(form));
+	String preview(@ModelAttribute("rule") RuleForm form, AccessScope scope, Model model) {
+		model.addAttribute("preview", this.rules.preview(form, scope));
 		return "rules :: preview";
 	}
 

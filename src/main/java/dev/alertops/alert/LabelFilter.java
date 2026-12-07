@@ -22,18 +22,25 @@ import dev.alertops.support.Labels;
  * @param text the raw free-form filter as entered, or {@code null}
  * @param matchers the valid matchers parsed from {@code text}
  * @param errors one message per item of {@code text} that could not be used
+ * @param scope the user's access scope, always applied in {@link #sqlCondition} but not part
+ * of the user-visible filter
  */
 public record LabelFilter(String cluster, String namespace, String text, List<Matcher> matchers,
-		List<String> errors) {
+		List<String> errors, AccessScope scope) {
 
 	public static final String CLUSTER = "cluster";
 
 	public static final String NAMESPACE = "namespace";
 
-	public static final LabelFilter NONE = new LabelFilter(null, null, null, List.of(), List.of());
+	public static final LabelFilter NONE = new LabelFilter(null, null, null, List.of(), List.of(),
+			AccessScope.UNRESTRICTED);
 
 	private static final Pattern ITEM = Pattern
 		.compile("\\s*([^=!~\\s]+)\\s*(=~|!~|!=|=)\\s*(\"(?:[^\"\\\\]|\\\\.)*\"|[^\"]*?)\\s*");
+
+	public LabelFilter {
+		scope = (scope != null) ? scope : AccessScope.UNRESTRICTED;
+	}
 
 	public static LabelFilter of(String cluster, String namespace, String text) {
 		String c = blankToNull(cluster);
@@ -44,10 +51,18 @@ public record LabelFilter(String cluster, String namespace, String text, List<Ma
 		if (t != null) {
 			parse(t, matchers, errors);
 		}
-		return new LabelFilter(c, n, t, List.copyOf(matchers), List.copyOf(errors));
+		return new LabelFilter(c, n, t, List.copyOf(matchers), List.copyOf(errors), AccessScope.UNRESTRICTED);
 	}
 
-	/** All matchers to apply: cluster and namespace (when set) followed by the parsed ones. */
+	/** This filter restricted to what the given access scope allows. */
+	public LabelFilter within(AccessScope accessScope) {
+		return new LabelFilter(this.cluster, this.namespace, this.text, this.matchers, this.errors, accessScope);
+	}
+
+	/**
+	 * All user-chosen matchers: cluster and namespace (when set) followed by the parsed
+	 * ones. The access scope is not included.
+	 */
 	public List<Matcher> allMatchers() {
 		List<Matcher> all = new ArrayList<>();
 		if (this.cluster != null) {
@@ -60,6 +75,7 @@ public record LabelFilter(String cluster, String namespace, String text, List<Ma
 		return all;
 	}
 
+	/** Whether the user chose no filter (the access scope does not count). */
 	public boolean isEmpty() {
 		return allMatchers().isEmpty();
 	}
@@ -68,7 +84,7 @@ public record LabelFilter(String cluster, String namespace, String text, List<Ma
 	 * SQL conditions on {@code alert_occurrence o}, each starting with {@code " and "}.
 	 * Label names and values are bound as parameters ({@code :fk<i>} / {@code :fv<i>}).
 	 * A missing label counts as the empty string and regular expressions are anchored,
-	 * as in Alertmanager.
+	 * as in Alertmanager. The access scope's conditions are appended.
 	 */
 	public String sqlCondition(Map<String, Object> params) {
 		StringBuilder sql = new StringBuilder();
@@ -85,6 +101,7 @@ public record LabelFilter(String cluster, String namespace, String text, List<Ma
 			params.put("fk" + i, m.label());
 			params.put("fv" + i, m.op().isRegex() ? "^(?:" + m.value() + ")$" : m.value());
 		}
+		sql.append(this.scope.sqlCondition(params));
 		return sql.toString();
 	}
 

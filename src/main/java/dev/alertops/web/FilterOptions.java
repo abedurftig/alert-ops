@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.LabelFilter;
 
@@ -33,14 +34,17 @@ public class FilterOptions {
 
 	public void addTo(Model model, LabelFilter filter) {
 		model.addAttribute("filter", filter);
-		model.addAttribute("clusters", values(LabelFilter.CLUSTER, filter.cluster()));
-		model.addAttribute("namespaces", values(LabelFilter.NAMESPACE, filter.namespace()));
+		model.addAttribute("clusters", values(LabelFilter.CLUSTER, filter.cluster(), filter.scope()));
+		model.addAttribute("namespaces", values(LabelFilter.NAMESPACE, filter.namespace(), filter.scope()));
 	}
 
-	/** Known values of a label, always including the selected one (e.g. from a bookmarked URL). */
-	private List<String> values(String label, String selected) {
+	/**
+	 * Known values of a label among the alerts the user may see, always including the
+	 * selected one (e.g. from a bookmarked URL).
+	 */
+	private List<String> values(String label, String selected, AccessScope scope) {
 		List<String> values = new ArrayList<>(
-				this.alerts.distinctLabelValues(label, this.clock.instant().minus(LOOKBACK), MAX_VALUES));
+				this.alerts.distinctLabelValues(label, this.clock.instant().minus(LOOKBACK), scope, MAX_VALUES));
 		if (selected != null && !values.contains(selected)) {
 			values.add(0, selected);
 		}

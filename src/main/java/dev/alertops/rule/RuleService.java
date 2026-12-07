@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.AlertRepository.LabelSample;
 import dev.alertops.config.AlertOpsProperties;
@@ -138,7 +139,7 @@ public class RuleService {
 		this.matcher.invalidate();
 		Instant since = this.clock.instant().minus(this.reapplyWindow);
 		int changed = 0;
-		for (LabelSample sample : this.alerts.findLabelsSince(since, SAMPLE_LIMIT)) {
+		for (LabelSample sample : this.alerts.findLabelsSince(since, AccessScope.UNRESTRICTED, SAMPLE_LIMIT)) {
 			RuleMatch match = this.matcher.match(sample.labels());
 			if (!Objects.equals(match.ruleId(), sample.ruleId())) {
 				this.alerts.reassignRule(sample.id(), match.ruleId(), match.sticky());
@@ -151,9 +152,10 @@ public class RuleService {
 
 	/**
 	 * Shows which recent occurrences the (unsaved) rule's matchers would select. Priority
-	 * is ignored here: the preview answers "what does this rule match".
+	 * is ignored here: the preview answers "what does this rule match". Only occurrences in
+	 * the user's access scope are considered.
 	 */
-	public RulePreview preview(RuleForm form) {
+	public RulePreview preview(RuleForm form, AccessScope scope) {
 		List<Matcher.Compiled> compiled;
 		try {
 			compiled = form.toMatchers().stream().map(Matcher::compile).toList();
@@ -163,7 +165,7 @@ public class RuleService {
 		}
 		List<String> groupBy = form.groupByList().stream().filter(Labels::isValidName).toList();
 		List<LabelSample> samples = this.alerts.findLabelsSince(this.clock.instant().minus(PREVIEW_WINDOW),
-				SAMPLE_LIMIT);
+				scope, SAMPLE_LIMIT);
 		List<LabelSample> matched = samples.stream()
 			.filter(s -> compiled.stream().allMatch(m -> m.test(s.labels())))
 			.toList();

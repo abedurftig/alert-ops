@@ -42,6 +42,8 @@
     </select>
     <span class="user-name" th:text="${currentUser.displayName()}">user</span>
     <span class="role" th:text="${currentUser.admin()} ? 'admin' : (${currentUser.operator()} ? 'operator' : 'viewer')">viewer</span>
+    <span class="scope small" th:if="${currentUser.scope().isRestricted()}" tabindex="0"
+          th:attr="data-tooltip=${currentUser.scope().describe()},aria-label=|Restricted access. ${currentUser.scope().describe()}|">restricted access</span>
     <form th:action="@{/logout}" method="post">
       <button type="submit" class="link">Log out</button>
     </form>

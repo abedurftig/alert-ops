@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.AlertState;
 import dev.alertops.alert.LabelFilter;
@@ -37,8 +38,9 @@ class ActiveAlertsController {
 
 	@GetMapping("/")
 	String index(@RequestParam(required = false) String cluster, @RequestParam(required = false) String namespace,
-			@RequestParam(required = false) String filter, HttpServletRequest request, Model model) {
-		LabelFilter labelFilter = LabelFilter.of(cluster, namespace, filter);
+			@RequestParam(required = false) String filter, AccessScope scope, HttpServletRequest request,
+			Model model) {
+		LabelFilter labelFilter = LabelFilter.of(cluster, namespace, filter).within(scope);
 		boolean htmx = Htmx.isHtmx(request);
 		if (htmx) {
 			model.addAttribute("filter", labelFilter);

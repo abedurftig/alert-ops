@@ -1,5 +1,6 @@
 package dev.alertops.web;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertOccurrence;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.ManualResolveService;
@@ -30,9 +31,8 @@ class AlertController {
 	}
 
 	@GetMapping("/alerts/{id}")
-	String detail(@PathVariable long id, Model model) {
-		AlertOccurrence occurrence = this.alerts.findById(id)
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	String detail(@PathVariable long id, AccessScope scope, Model model) {
+		AlertOccurrence occurrence = findVisible(id, scope);
 		model.addAttribute("alert", occurrence);
 		model.addAttribute("events", this.alerts.findEvents(id));
 		model.addAttribute("history", this.alerts.findByFingerprint(occurrence.fingerprint(), 50));
@@ -45,8 +45,9 @@ class AlertController {
 	 */
 	@PostMapping("/alerts/{id}/resolve")
 	String resolve(@PathVariable long id, @RequestParam(required = false) String comment,
-			Authentication authentication, HttpServletRequest request, HttpServletResponse response,
-			RedirectAttributes redirect) {
+			AccessScope scope, Authentication authentication, HttpServletRequest request,
+			HttpServletResponse response, RedirectAttributes redirect) {
+		findVisible(id, scope);
 		boolean resolved = this.resolveService.resolve(id, authentication.getName(), comment);
 		if (Htmx.isHtmx(request)) {
 			// htmx 4 fires HX-Trigger events on the source element after the swap; the form is gone
@@ -56,6 +57,13 @@ class AlertController {
 		}
 		redirect.addFlashAttribute("flash", resolved ? "Alert resolved." : "Alert was already closed.");
 		return "redirect:/alerts/" + id;
+	}
+
+	/** Alerts outside the user's access scope are answered like missing ones. */
+	private AlertOccurrence findVisible(long id, AccessScope scope) {
+		return this.alerts.findById(id)
+			.filter(o -> scope.allows(o.labels()))
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 
 }
