@@ -63,9 +63,9 @@ public class AlertmanagerWebhookController {
 			return ResponseEntity.badRequest().body(Map.of("error", "Invalid payload: " + message));
 		}
 		IngestResult result = this.ingestionService.ingest(payload, body);
-		log.debug("Ingested notification {} ({} firing, {} resolved)", result.notificationId(), result.firing(),
+		log.debug("Ingested input event {} ({} firing, {} resolved)", result.inputEventId(), result.firing(),
 				result.resolved());
-		return ResponseEntity.ok(Map.of("notificationId", result.notificationId(), "firing", result.firing(),
+		return ResponseEntity.ok(Map.of("inputEventId", result.inputEventId(), "firing", result.firing(),
 				"resolved", result.resolved()));
 	}
 

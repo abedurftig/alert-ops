@@ -79,11 +79,11 @@ class  UiIntegrationTest extends IntegrationTest {
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("Timeline")));
 		this.mvc.perform(get("/rules").with(user("viewer"))).andExpect(status().isOk());
-		this.mvc.perform(get("/notifications").with(user("viewer")))
+		this.mvc.perform(get("/events").with(user("viewer")))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("DiskFailure")));
-		long notificationId = this.jdbc.sql("select id from notification").query(Long.class).single();
-		this.mvc.perform(get("/notifications/{id}/payload", notificationId).with(user("viewer")))
+		long inputEventId = this.jdbc.sql("select id from input_event").query(Long.class).single();
+		this.mvc.perform(get("/events/{id}/payload", inputEventId).with(user("viewer")))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("alertname")));
 	}

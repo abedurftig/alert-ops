@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
-<head><title>Notifications · alert-ops</title></head>
+<head><title>Events · alert-ops</title></head>
 <body>
 <main class="container">
   <div class="page-head">
-    <h1>Notifications</h1>
+    <h1>Events</h1>
   </div>
   <p class="muted">Raw webhook calls received from Alertmanager, newest first.</p>
 
@@ -15,7 +15,7 @@
       </thead>
       <tbody>
       <th:block th:fragment="rows">
-        <tr th:each="n : ${notifications}">
+        <tr th:each="n : ${events}">
           <td class="num muted" th:text="${n.id()}">1</td>
           <td th:title="${@fmt.ago(n.receivedAt())}" th:text="${@fmt.ts(n.receivedAt())}">ts</td>
           <td><span class="badge" th:classappend="${n.status() == 'resolved'} ? 'state-resolved' : 'state-firing'" th:text="${n.status()}">firing</span></td>
@@ -25,14 +25,14 @@
           <td class="payload-cell">
             <details>
               <summary>JSON</summary>
-              <div th:hx-get="@{/notifications/{id}/payload(id=${n.id()})}" hx-trigger="toggle once from:'closest details'"
+              <div th:hx-get="@{/events/{id}/payload(id=${n.id()})}" hx-trigger="toggle once from:'closest details'"
                    hx-swap="innerHTML" class="muted small">Loading…</div>
             </details>
           </td>
         </tr>
         <tr th:if="${nextBefore != null}" class="load-more">
           <td colspan="7">
-            <button type="button" class="btn" th:hx-get="@{/notifications(before=${nextBefore})}" hx-target="closest tr"
+            <button type="button" class="btn" th:hx-get="@{/events(before=${nextBefore})}" hx-target="closest tr"
                     hx-swap="outerHTML">Load more</button>
           </td>
         </tr>
@@ -40,7 +40,7 @@
       </tbody>
     </table>
   </div>
-  <p class="empty" th:if="${notifications.isEmpty()}">No notifications received yet. Point an Alertmanager webhook receiver at
+  <p class="empty" th:if="${events.isEmpty()}">No events received yet. Point an Alertmanager webhook receiver at
     <code>/api/v1/alertmanager/webhook</code>.</p>
 </main>
 

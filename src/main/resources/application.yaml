@@ -41,7 +41,7 @@ alertops:
     backchannel-realm-url: ${ALERTOPS_OIDC_BACKCHANNEL_REALM_URL:${alertops.oidc.realm-url}}
     end-session-uri: ${alertops.oidc.realm-url}/protocol/openid-connect/logout
   retention:
-    notifications: 30d
+    input-events: 30d
     resolved-occurrences: 180d
     cron: "0 15 3 * * *"
   rules:

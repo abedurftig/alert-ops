@@ -13,14 +13,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Stores an Alertmanager notification and merges each contained alert into its
- * occurrence (firing episode). Idempotent: repeated or retried notifications only bump
- * the notification counters of an occurrence.
+ * Stores an Alertmanager webhook call as an input event and merges each contained alert into its
+ * occurrence (firing episode). Idempotent: repeated or retried webhook calls only bump
+ * the event counters of an occurrence.
  */
 @Service
 public class IngestionService {
 
-	private final NotificationRepository notifications;
+	private final InputEventRepository inputEvents;
 
 	private final AlertRepository alerts;
 
@@ -28,9 +28,9 @@ public class IngestionService {
 
 	private final Clock clock;
 
-	public IngestionService(NotificationRepository notifications, AlertRepository alerts, RuleMatcher ruleMatcher,
+	public IngestionService(InputEventRepository inputEvents, AlertRepository alerts, RuleMatcher ruleMatcher,
 			Clock clock) {
-		this.notifications = notifications;
+		this.inputEvents = inputEvents;
 		this.alerts = alerts;
 		this.ruleMatcher = ruleMatcher;
 		this.clock = clock;
@@ -39,7 +39,7 @@ public class IngestionService {
 	@Transactional
 	public IngestResult ingest(AlertmanagerPayload payload, String rawJson) {
 		Instant now = this.clock.instant();
-		long notificationId = this.notifications.insert(payload, rawJson, now);
+		long inputEventId = this.inputEvents.insert(payload, rawJson, now);
 		int firing = 0;
 		int resolved = 0;
 		for (AlertmanagerAlert alert : payload.alerts()) {
@@ -59,13 +59,13 @@ public class IngestionService {
 				type = AlertEvent.Type.FIRING;
 				firing++;
 			}
-			this.alerts.insertEvent(occurrenceId, notificationId, now, type, null,
+			this.alerts.insertEvent(occurrenceId, inputEventId, now, type, null,
 					rule.isDefault() ? null : "rule: " + rule.ruleName());
 		}
-		return new IngestResult(notificationId, firing, resolved);
+		return new IngestResult(inputEventId, firing, resolved);
 	}
 
-	public record IngestResult(long notificationId, int firing, int resolved) {
+	public record IngestResult(long inputEventId, int firing, int resolved) {
 	}
 
 }

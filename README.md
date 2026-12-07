@@ -1,6 +1,6 @@
 # alert-ops
 
-Collects every notification from a Prometheus **Alertmanager** webhook receiver and adds what Alertmanager does not do:
+Collects every webhook call (input event) from a Prometheus **Alertmanager** webhook receiver and adds what Alertmanager does not do:
 
 1. **Flapping statistics**: you choose which labels to group alerts by (for example `alertname, namespace, container`). For each group, the app shows how many times the alert *started firing* in the last 24h, 7d or 30d, with a trend chart.
 2. **Sticky alerts**: a rule can mark alerts as sticky. When Alertmanager sends `resolved` for a sticky alert, it moves to *Awaiting manual resolve* and stays there until an operator resolves it in the UI. The operator's name, the time and an optional comment are recorded.
@@ -12,7 +12,7 @@ Stack: Spring Boot 4.2, Java 25, PostgreSQL (Flyway, Spring JDBC), Thymeleaf + H
 ```
 Alertmanager ──webhook (OAuth2 client credentials)──▶ /api/v1/alertmanager/webhook
                                                          │
-                                         notification (raw JSON, audit log)
+                                         input_event (raw JSON, audit log)
                                                          │  per alert: evaluate rules
                                                          ▼
                                 alert_occurrence  (one row per fingerprint + startsAt)
@@ -21,7 +21,7 @@ Alertmanager ──webhook (OAuth2 client credentials)──▶ /api/v1/alertman
 ```
 
 * **Occurrence**: one firing episode of one alert, identified by Alertmanager's `fingerprint` and `startsAt`. Each fire → resolve cycle creates a new occurrence, and the app counts occurrences.
-* **Repeats are ignored for counting**: repeated notifications (`repeat_interval`) and webhook retries only increase the occurrence's notification counter.
+* **Repeats are ignored for counting**: repeated notifications (`repeat_interval`) and webhook retries only increase the occurrence's event counter.
 * **States**:
   * `FIRING` → `RESOLVED`
   * for sticky alerts: `FIRING` → `AWAITING_MANUAL_RESOLVE` → `MANUALLY_RESOLVED`. A sticky alert can also be resolved manually while it is still firing.
@@ -93,7 +93,7 @@ The webhook requires a JWT that is issued by the configured realm and carries th
 | `ALERTOPS_OIDC_REALM_URL` | `http://localhost:8180/realms/alert-ops` | Browser-facing realm URL; also the expected token issuer |
 | `ALERTOPS_OIDC_BACKCHANNEL_REALM_URL` | same as above | Realm URL the app uses for token, JWKS and userinfo calls (for example an in-cluster service URL) |
 | `ALERTOPS_OIDC_CLIENT_ID`, `ALERTOPS_OIDC_CLIENT_SECRET` | `alert-ops-ui` / dev secret | UI login client |
-| `alertops.retention.notifications` | `30d` | How long raw notifications are kept |
+| `alertops.retention.input-events` | `30d` | How long raw input events are kept |
 | `alertops.retention.resolved-occurrences` | `180d` | How long closed occurrences are kept. Open ones are never deleted. |
 | `alertops.retention.cron` | `0 15 3 * * *` | When the retention job runs |
 | `alertops.rules.reapply-window` | `30d` | Occurrences re-assigned when a rule changes |
@@ -119,7 +119,7 @@ Code layout (`dev.alertops`):
 
 | Package | Contents |
 |---|---|
-| `ingest` | webhook controller, payload records, `IngestionService`, raw notification log |
+| `ingest` | webhook controller, payload records, `IngestionService`, raw input event log |
 | `alert` | occurrences, state machine (SQL upserts), manual resolve |
 | `rule` | matchers, rule matching and cache, rule CRUD and preview |
 | `aggregate` | grouping and counting queries, sparkline data |

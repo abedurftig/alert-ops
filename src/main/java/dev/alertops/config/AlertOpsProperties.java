@@ -13,7 +13,7 @@ public record AlertOpsProperties(Oidc oidc, @DefaultValue Retention retention, @
 	public record Oidc(String realmUrl, String backchannelRealmUrl, String endSessionUri) {
 	}
 
-	public record Retention(@DefaultValue("30d") Duration notifications,
+	public record Retention(@DefaultValue("30d") Duration inputEvents,
 			@DefaultValue("180d") Duration resolvedOccurrences, @DefaultValue("0 15 3 * * *") String cron) {
 	}
 

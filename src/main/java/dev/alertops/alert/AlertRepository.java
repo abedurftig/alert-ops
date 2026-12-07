@@ -43,22 +43,22 @@ public class AlertRepository {
 	}
 
 	/**
-	 * Records a firing notification. A repeated notification for the same episode only
-	 * bumps the notification counters; the state of an existing occurrence is never
+	 * Records a firing input event. A repeated event for the same episode only
+	 * bumps the event counters; the state of an existing occurrence is never
 	 * changed (e.g. an operator may already have resolved it).
 	 */
 	public long upsertFiring(OccurrenceUpsert u) {
 		return this.jdbc.sql("""
 				insert into alert_occurrence (fingerprint, alertname, labels, annotations, generator_url, starts_at,
-				                              first_notified_at, last_notified_at, notify_count, state, rule_id, sticky)
+				                              first_received_at, last_received_at, event_count, state, rule_id, sticky)
 				values (:fingerprint, :alertname, cast(:labels as jsonb), cast(:annotations as jsonb), :generatorUrl,
 				        :startsAt, :receivedAt, :receivedAt, 1, 'FIRING', :ruleId, :sticky)
 				on conflict (fingerprint, starts_at) do update
 				   set labels           = excluded.labels,
 				       annotations      = excluded.annotations,
 				       generator_url    = excluded.generator_url,
-				       last_notified_at = greatest(alert_occurrence.last_notified_at, excluded.last_notified_at),
-				       notify_count     = alert_occurrence.notify_count + 1,
+				       last_received_at = greatest(alert_occurrence.last_received_at, excluded.last_received_at),
+				       event_count     = alert_occurrence.event_count + 1,
 				       rule_id          = excluded.rule_id,
 				       sticky           = excluded.sticky
 				returning id
@@ -66,9 +66,9 @@ public class AlertRepository {
 	}
 
 	/**
-	 * Records a resolved notification. A firing occurrence moves to {@code RESOLVED}, or
+	 * Records a resolved input event. A firing occurrence moves to {@code RESOLVED}, or
 	 * to {@code AWAITING_MANUAL_RESOLVE} when the matching rule is sticky. If the firing
-	 * notification was never seen, the occurrence is created directly in that state.
+	 * event was never seen, the occurrence is created directly in that state.
 	 */
 	public long upsertResolved(OccurrenceUpsert u) {
 		AlertState target = u.rule().sticky() ? AlertState.AWAITING_MANUAL_RESOLVE : AlertState.RESOLVED;
@@ -77,15 +77,15 @@ public class AlertRepository {
 		params.put("endsAt", Sql.ts((u.endsAt() != null) ? u.endsAt() : u.receivedAt()));
 		return this.jdbc.sql("""
 				insert into alert_occurrence (fingerprint, alertname, labels, annotations, generator_url, starts_at,
-				                              ends_at, first_notified_at, last_notified_at, notify_count, state,
+				                              ends_at, first_received_at, last_received_at, event_count, state,
 				                              rule_id, sticky, resolved_upstream_at)
 				values (:fingerprint, :alertname, cast(:labels as jsonb), cast(:annotations as jsonb), :generatorUrl,
 				        :startsAt, :endsAt, :receivedAt, :receivedAt, 1, :state, :ruleId, :sticky, :receivedAt)
 				on conflict (fingerprint, starts_at) do update
 				   set ends_at              = excluded.ends_at,
 				       annotations          = excluded.annotations,
-				       last_notified_at     = greatest(alert_occurrence.last_notified_at, excluded.last_notified_at),
-				       notify_count         = alert_occurrence.notify_count + 1,
+				       last_received_at     = greatest(alert_occurrence.last_received_at, excluded.last_received_at),
+				       event_count         = alert_occurrence.event_count + 1,
 				       rule_id              = excluded.rule_id,
 				       sticky               = excluded.sticky,
 				       resolved_upstream_at = coalesce(alert_occurrence.resolved_upstream_at,
@@ -96,14 +96,14 @@ public class AlertRepository {
 				""").params(params).query(Long.class).single();
 	}
 
-	public void insertEvent(long occurrenceId, Long notificationId, Instant at, AlertEvent.Type type, String actor,
+	public void insertEvent(long occurrenceId, Long inputEventId, Instant at, AlertEvent.Type type, String actor,
 			String detail) {
 		this.jdbc.sql("""
-				insert into alert_event (occurrence_id, notification_id, occurred_at, event_type, actor, detail)
-				values (:occurrenceId, :notificationId, :at, :type, :actor, :detail)
+				insert into alert_event (occurrence_id, input_event_id, occurred_at, event_type, actor, detail)
+				values (:occurrenceId, :inputEventId, :at, :type, :actor, :detail)
 				""")
 			.param("occurrenceId", occurrenceId)
-			.param("notificationId", notificationId, Types.BIGINT)
+			.param("inputEventId", inputEventId, Types.BIGINT)
 			.param("at", Sql.ts(at))
 			.param("type", type.name())
 			.param("actor", actor, Types.VARCHAR)
@@ -174,7 +174,7 @@ public class AlertRepository {
 		return this.jdbc.sql("select * from alert_event where occurrence_id = :id order by occurred_at, id")
 			.param("id", occurrenceId)
 			.query((rs, i) -> new AlertEvent(rs.getLong("id"), rs.getLong("occurrence_id"),
-					Sql.nullableLong(rs, "notification_id"), Sql.instant(rs, "occurred_at"),
+					Sql.nullableLong(rs, "input_event_id"), Sql.instant(rs, "occurred_at"),
 					AlertEvent.Type.valueOf(rs.getString("event_type")), rs.getString("actor"),
 					rs.getString("detail")))
 			.list();
@@ -252,7 +252,7 @@ public class AlertRepository {
 		return new AlertOccurrence(rs.getLong("id"), rs.getString("fingerprint"), rs.getString("alertname"),
 				this.json.readStringMap(rs.getString("labels")), this.json.readStringMap(rs.getString("annotations")),
 				rs.getString("generator_url"), Sql.instant(rs, "starts_at"), Sql.instant(rs, "ends_at"),
-				Sql.instant(rs, "first_notified_at"), Sql.instant(rs, "last_notified_at"), rs.getInt("notify_count"),
+				Sql.instant(rs, "first_received_at"), Sql.instant(rs, "last_received_at"), rs.getInt("event_count"),
 				AlertState.valueOf(rs.getString("state")), Sql.nullableLong(rs, "rule_id"), rs.getString("rule_name"),
 				rs.getBoolean("sticky"), Sql.instant(rs, "resolved_upstream_at"), rs.getString("resolved_by"),
 				Sql.instant(rs, "resolved_at"), rs.getString("resolve_comment"));

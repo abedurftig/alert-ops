@@ -35,8 +35,8 @@
         <dt>Started</dt><dd th:text="${@fmt.ts(alert.startsAt())}"></dd>
         <dt>Ended</dt><dd th:text="${@fmt.ts(alert.endsAt())}"></dd>
         <dt>Duration</dt><dd th:text="${@fmt.duration(alert.startsAt(), alert.endsAt())}"></dd>
-        <dt>Notifications</dt>
-        <dd th:text="|${alert.notifyCount()} (first ${@fmt.ts(alert.firstNotifiedAt())}, last ${@fmt.ts(alert.lastNotifiedAt())})|"></dd>
+        <dt>Events</dt>
+        <dd th:text="|${alert.eventCount()} (first ${@fmt.ts(alert.firstReceivedAt())}, last ${@fmt.ts(alert.lastReceivedAt())})|"></dd>
         <dt>Rule</dt>
         <dd>
           <a th:if="${alert.ruleId() != null}" th:href="@{/rules}" th:text="${alert.ruleName()}">rule</a>
@@ -76,8 +76,8 @@
       <li th:each="e : ${events}" th:classappend="${'ev-' + #strings.toLowerCase(e.type().name())}">
         <span class="when" th:text="${@fmt.ts(e.occurredAt())}"></span>
         <span class="what" th:switch="${e.type().name()}">
-          <span th:case="'FIRING'">Firing notification</span>
-          <span th:case="'RESOLVED'">Resolved notification</span>
+          <span th:case="'FIRING'">Firing event</span>
+          <span th:case="'RESOLVED'">Resolved event</span>
           <span th:case="'MANUAL_RESOLVE'" th:text="|Manually resolved by ${e.actor()}|"></span>
         </span>
         <span class="muted small" th:if="${e.detail() != null}" th:text="${e.detail()}"></span>

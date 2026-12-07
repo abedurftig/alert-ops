@@ -16,7 +16,7 @@ create table handling_rule (
 );
 
 -- Raw audit log of every webhook call received from Alertmanager.
-create table notification (
+create table input_event (
     id          bigserial primary key,
     received_at timestamptz  not null default now(),
     receiver    varchar(300),
@@ -25,7 +25,7 @@ create table notification (
     alert_count integer      not null,
     payload     jsonb        not null
 );
-create index notification_received_at_idx on notification (received_at);
+create index input_event_received_at_idx on input_event (received_at);
 
 -- One row per firing episode of an alert (fingerprint + startsAt).
 create table alert_occurrence (
@@ -37,9 +37,9 @@ create table alert_occurrence (
     generator_url        text,
     starts_at            timestamptz  not null,
     ends_at              timestamptz,
-    first_notified_at    timestamptz  not null,
-    last_notified_at     timestamptz  not null,
-    notify_count         integer      not null default 1,
+    first_received_at    timestamptz  not null,
+    last_received_at     timestamptz  not null,
+    event_count         integer      not null default 1,
     state                varchar(32)  not null,
     rule_id              bigint references handling_rule (id) on delete set null,
     sticky               boolean      not null default false,
@@ -55,11 +55,11 @@ create index alert_occurrence_open_idx on alert_occurrence (state) where state i
 create index alert_occurrence_rule_idx on alert_occurrence (rule_id, starts_at);
 create index alert_occurrence_labels_idx on alert_occurrence using gin (labels jsonb_path_ops);
 
--- Timeline of an occurrence: each notification that touched it plus manual actions.
+-- Timeline of an occurrence: each input event that touched it plus manual actions.
 create table alert_event (
     id              bigserial primary key,
     occurrence_id   bigint      not null references alert_occurrence (id) on delete cascade,
-    notification_id bigint references notification (id) on delete set null,
+    input_event_id bigint references input_event (id) on delete set null,
     occurred_at     timestamptz not null,
     event_type      varchar(32) not null,
     actor           varchar(200),

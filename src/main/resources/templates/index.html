@@ -72,7 +72,7 @@
     <div class="table-wrap" th:if="${!firing.isEmpty()}">
       <table>
         <thead>
-        <tr><th>Alert</th><th>Labels</th><th>Started</th><th>Notifications</th><th>Rule</th><th th:if="${currentUser.operator()}"></th></tr>
+        <tr><th>Alert</th><th>Labels</th><th>Started</th><th>Events</th><th>Rule</th><th th:if="${currentUser.operator()}"></th></tr>
         </thead>
         <tbody>
         <tr th:each="a : ${firing}">
@@ -84,7 +84,7 @@
           </td>
           <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
           <td th:title="${@fmt.ts(a.startsAt())}" th:text="${@fmt.ago(a.startsAt())}">5m ago</td>
-          <td class="num" th:text="${a.notifyCount()}">1</td>
+          <td class="num" th:text="${a.eventCount()}">1</td>
           <td class="small" th:text="${a.ruleName() ?: 'Default'}">rule</td>
           <td th:if="${currentUser.operator()}">
             <form th:if="${a.isManuallyResolvable()}" class="inline-resolve"

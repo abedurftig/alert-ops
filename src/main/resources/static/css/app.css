@@ -362,7 +362,7 @@ svg.spark rect { fill: var(--accent); }
 svg.spark rect.base { fill: var(--border); }
 table.agg td { vertical-align: middle; }
 
-/* ---------- Notifications ---------- */
+/* ---------- Events ---------- */
 .payload-cell { min-width: 90px; }
 .payload-cell details[open] { min-width: 480px; }
 pre.json {

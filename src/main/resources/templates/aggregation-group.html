@@ -45,7 +45,7 @@
   <div class="table-wrap" th:if="${!occurrences.isEmpty()}">
     <table>
       <thead>
-      <tr><th>Started</th><th>Ended</th><th>Duration</th><th>State</th><th class="num">Notifications</th><th>Labels</th></tr>
+      <tr><th>Started</th><th>Ended</th><th>Duration</th><th>State</th><th class="num">Events</th><th>Labels</th></tr>
       </thead>
       <tbody>
       <tr th:each="a : ${occurrences}">
@@ -53,7 +53,7 @@
         <td th:text="${@fmt.ts(a.endsAt())}">end</td>
         <td th:text="${@fmt.duration(a.startsAt(), a.endsAt())}">5m</td>
         <td><span th:replace="~{fragments :: state(${a.state()})}"></span></td>
-        <td class="num" th:text="${a.notifyCount()}">1</td>
+        <td class="num" th:text="${a.eventCount()}">1</td>
         <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
       </tr>
       </tbody>

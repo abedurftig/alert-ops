@@ -48,7 +48,7 @@ public abstract class IntegrationTest {
 
 	@BeforeEach
 	void cleanDatabase() {
-		this.jdbc.sql("truncate alert_event, alert_occurrence, notification, handling_rule restart identity cascade")
+		this.jdbc.sql("truncate alert_event, alert_occurrence, input_event, handling_rule restart identity cascade")
 			.update();
 		this.ruleMatcher.invalidate();
 	}

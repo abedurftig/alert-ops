@@ -86,13 +86,13 @@ class AlertLifecycleIntegrationTest extends IntegrationTest {
 		assertThat(all).hasSize(1);
 		AlertOccurrence occurrence = all.getFirst();
 		assertThat(occurrence.state()).isEqualTo(AlertState.RESOLVED);
-		assertThat(occurrence.notifyCount()).isEqualTo(4);
+		assertThat(occurrence.eventCount()).isEqualTo(4);
 		assertThat(occurrence.startsAt()).isEqualTo(startsAt);
 		assertThat(occurrence.endsAt()).isEqualTo(startsAt.plusSeconds(300));
 		assertThat(this.alerts.findEvents(occurrence.id())).extracting(AlertEvent::type)
 			.containsExactly(AlertEvent.Type.FIRING, AlertEvent.Type.FIRING, AlertEvent.Type.RESOLVED,
 					AlertEvent.Type.RESOLVED);
-		assertThat(this.jdbc.sql("select count(*) from notification").query(Long.class).single()).isEqualTo(4);
+		assertThat(this.jdbc.sql("select count(*) from input_event").query(Long.class).single()).isEqualTo(4);
 	}
 
 	@Test

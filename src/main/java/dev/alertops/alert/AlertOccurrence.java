@@ -5,7 +5,7 @@ import java.util.Map;
 
 public record AlertOccurrence(long id, String fingerprint, String alertname, Map<String, String> labels,
 		Map<String, String> annotations, String generatorUrl, Instant startsAt, Instant endsAt,
-		Instant firstNotifiedAt, Instant lastNotifiedAt, int notifyCount, AlertState state, Long ruleId,
+		Instant firstReceivedAt, Instant lastReceivedAt, int eventCount, AlertState state, Long ruleId,
 		String ruleName, boolean sticky, Instant resolvedUpstreamAt, String resolvedBy, Instant resolvedAt,
 		String resolveComment) {
 
