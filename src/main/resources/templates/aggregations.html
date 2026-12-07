@@ -26,15 +26,19 @@
     </label>
     <label class="grow">Group by labels
       <input id="groupBy" type="text" name="groupBy" th:value="${query.groupByText()}"
-             placeholder="alertname, namespace, container">
+             placeholder="alertname, cluster, namespace, container">
     </label>
+    <div class="toolbar-break"></div>
+    <th:block th:replace="~{fragments :: labelFilter}"></th:block>
     <button type="submit" class="btn">Apply</button>
   </form>
 
   <section id="results" th:fragment="results">
     <!-- Keep the group-by input in sync with the effective grouping (e.g. after changing the scope). -->
     <input th:if="${htmx}" id="groupBy" type="text" name="groupBy" th:value="${query.groupByText()}"
-           placeholder="alertname, namespace, container" hx-swap-oob="true">
+           placeholder="alertname, cluster, namespace, container" hx-swap-oob="true">
+    <div th:if="${htmx}" th:replace="~{fragments :: filterErrors(true)}"></div>
+    <p th:replace="~{fragments :: activeFilter}"></p>
 
     <p class="summary">
       <strong th:text="${result.groups().size()}">0</strong> groups,

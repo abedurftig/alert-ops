@@ -47,7 +47,8 @@ public class AggregationService {
 		Map<String, Object> params = baseParams(query, from, to);
 		String keys = groupKeyColumns(query, params);
 		String ordinals = ordinals(query.groupBy().size());
-		String where = " where o.starts_at >= :from and o.starts_at < :to" + query.scope().sqlCondition();
+		String where = " where o.starts_at >= :from and o.starts_at < :to" + query.scope().sqlCondition()
+				+ query.filter().sqlCondition(params);
 
 		Map<List<String>, AggregationGroup.Builder> groups = new LinkedHashMap<>();
 		this.jdbc.sql("select " + keys + """
@@ -110,7 +111,8 @@ public class AggregationService {
 		Map<String, Object> params = baseParams(query, from, to);
 		StringBuilder sql = new StringBuilder(AlertRepository.SELECT_SQL)
 			.append(" where o.starts_at >= :from and o.starts_at < :to")
-			.append(query.scope().sqlCondition());
+			.append(query.scope().sqlCondition())
+			.append(query.filter().sqlCondition(params));
 		int i = 0;
 		for (String label : query.groupBy()) {
 			if (labelValues.containsKey(label)) {
@@ -131,6 +133,10 @@ public class AggregationService {
 		url.append("&groupBy=").append(encode(String.join(",", query.groupBy())));
 		for (int i = 0; i < query.groupBy().size(); i++) {
 			url.append("&").append(encode("l." + query.groupBy().get(i))).append("=").append(encode(key.get(i)));
+		}
+		String filter = query.filter().queryString();
+		if (!filter.isEmpty()) {
+			url.append("&").append(filter);
 		}
 		return url.toString();
 	}

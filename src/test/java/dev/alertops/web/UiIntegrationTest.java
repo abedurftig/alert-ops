@@ -12,6 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -85,6 +86,40 @@ class  UiIntegrationTest extends IntegrationTest {
 		this.mvc.perform(get("/notifications/{id}/payload", notificationId).with(user("viewer")))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("alertname")));
+	}
+
+	@Test
+	void activeAndAggregationPagesFilterByLabels() throws Exception {
+		Instant startsAt = Instant.now().minus(Duration.ofMinutes(3));
+		send("firing", Map.of("alertname", "EuOnlyAlert", "cluster", "prod-eu", "namespace", "payments"), startsAt);
+		send("firing", Map.of("alertname", "UsOnlyAlert", "cluster", "prod-us", "namespace", "checkout"), startsAt);
+
+		// dropdowns offer the seen values
+		this.mvc.perform(get("/").with(user("viewer")))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("<option value=\"prod-eu\">prod-eu</option>")))
+			.andExpect(content().string(containsString("<option value=\"checkout\">checkout</option>")));
+
+		this.mvc.perform(get("/").param("cluster", "prod-eu").with(user("viewer")))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("EuOnlyAlert")))
+			.andExpect(content().string(not(containsString("UsOnlyAlert"))));
+		this.mvc
+			.perform(get("/").param("filter", "alertname=~\"Us.*\"").header("HX-Request", "true").with(user("viewer")))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("UsOnlyAlert")))
+			.andExpect(content().string(not(containsString("EuOnlyAlert"))));
+
+		this.mvc.perform(get("/aggregations").param("namespace", "checkout").with(user("viewer")))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("UsOnlyAlert")))
+			.andExpect(content().string(not(containsString("EuOnlyAlert"))))
+			.andExpect(content().string(containsString("namespace=checkout")));
+
+		// invalid matchers are reported, the page still renders
+		this.mvc.perform(get("/aggregations").param("filter", "pod=~\"(\"").with(user("viewer")))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Invalid regular expression")));
 	}
 
 	@Test

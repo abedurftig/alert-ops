@@ -29,8 +29,8 @@
     <span>alert-ops</span>
   </a>
   <nav>
-    <a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'">Active</a>
-    <a th:href="@{/aggregations}" th:classappend="${#strings.startsWith(currentPath, '/aggregations')} ? 'active'">Aggregations</a>
+    <a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'" data-keep-filter>Active</a>
+    <a th:href="@{/aggregations}" data-keep-filter th:classappend="${#strings.startsWith(currentPath, '/aggregations')} ? 'active'">Aggregations</a>
     <a th:href="@{/rules}" th:classappend="${#strings.startsWith(currentPath, '/rules')} ? 'active'">Rules</a>
     <a th:href="@{/notifications}" th:classappend="${#strings.startsWith(currentPath, '/notifications')} ? 'active'">Notifications</a>
   </nav>

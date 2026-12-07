@@ -35,6 +35,28 @@
     });
   }
 
+  // Nav links to Active / Aggregations keep the current label filter (read from the URL at
+  // click time, so it is correct after hx-push-url changed the address).
+  const FILTER_PARAMS = ['cluster', 'namespace', 'filter'];
+  document.body.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-keep-filter]');
+    if (!link) {
+      return;
+    }
+    const current = new URLSearchParams(window.location.search);
+    const target = new URL(link.href, window.location.href);
+    FILTER_PARAMS.forEach((name) => {
+      const value = current.get(name);
+      if (value) {
+        target.searchParams.set(name, value);
+      }
+      else {
+        target.searchParams.delete(name);
+      }
+    });
+    link.href = target.toString();
+  });
+
   // Whole table rows in the aggregation view link to the group detail.
   document.body.addEventListener('click', (event) => {
     const row = event.target.closest('tr[data-href]');

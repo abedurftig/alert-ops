@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Sends sample Alertmanager webhook notifications to alert-ops.
 #
-# Usage: scripts/send-test-alert.sh <flap [count] | sticky | firing | resolve-sticky>
+# Usage: scripts/send-test-alert.sh <cluster> <flap [count] | sticky | firing>
 #
+#   cluster         value of the "cluster" label, e.g. prod-eu (also part of the fingerprint)
 #   flap [count]    fire+resolve a crash-looping container <count> times (default 5)
 #   sticky          fire+resolve a DiskFailure alert (sticky with the dev example rules)
 #   firing          send one firing alert that stays open
@@ -70,34 +71,36 @@ JSON
 }
 
 ZERO="0001-01-01T00:00:00Z"
-mode="${1:-}"
-[[ -z "$mode" ]] && { sed -n '2,15p' "$0"; exit 1; }
+cluster="${1:-}"
+mode="${2:-}"
+[[ -z "$cluster" || -z "$mode" ]] && { sed -n '2,16p' "$0"; exit 1; }
+[[ "$cluster" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid cluster name: $cluster" >&2; exit 1; }
 
 TOKEN=$(token)
 [[ -z "$TOKEN" ]] && { echo "Could not obtain a token from $TOKEN_URL" >&2; exit 1; }
 
 case "$mode" in
   flap)
-    count="${2:-5}"
-    labels='{"alertname":"KubePodCrashLooping","namespace":"test-namespace","container":"api","pod":"api-7d9f8b6c5-x2x9k","severity":"warning"}'
-    echo "Flapping KubePodCrashLooping $count times"
+    count="${3:-5}"
+    labels='{"alertname":"KubePodCrashLooping","cluster":"'"$cluster"'","namespace":"test-namespace","container":"api","pod":"api-7d9f8b6c5-x2x9k","severity":"warning"}'
+    echo "Flapping KubePodCrashLooping in $cluster $count times"
     for ((i = count; i >= 1; i--)); do
       start=$(ts $((i * 1800)))
       end=$(ts $((i * 1800 - 300)))
-      send firing   crashloop-api   "$start" "$ZERO" "$labels" "Pod payments/api is crash looping."
-      send resolved crashloop-api   "$start" "$end"  "$labels" "Pod payments/api is crash looping."
+      send firing   "crashloop-api-$cluster" "$start" "$ZERO" "$labels" "Pod test-namespace/api is crash looping."
+      send resolved "crashloop-api-$cluster" "$start" "$end"  "$labels" "Pod test-namespace/api is crash looping."
     done
     ;;
   sticky)
-    labels='{"alertname":"DiskFailure","instance":"node-1:9100","namespace":"checkout","severity":"critical"}'
+    labels='{"alertname":"DiskFailure","cluster":"'"$cluster"'","instance":"node-1:9100","namespace":"checkout","severity":"critical"}'
     start=$(ts 900)
-    echo "DiskFailure fires and resolves (stays open if a sticky rule matches)"
-    send firing   disk-node-1 "$start" "$ZERO"   "$labels" "SMART reports failing disk on node-1."
-    send resolved disk-node-1 "$start" "$(ts 60)" "$labels" "SMART reports failing disk on node-1."
+    echo "DiskFailure in $cluster fires and resolves (stays open if a sticky rule matches)"
+    send firing   "disk-node-1-$cluster" "$start" "$ZERO"   "$labels" "SMART reports failing disk on node-1."
+    send resolved "disk-node-1-$cluster" "$start" "$(ts 60)" "$labels" "SMART reports failing disk on node-1."
     ;;
   firing)
-    labels='{"alertname":"HighErrorRate","namespace":"checkout","container":"web","severity":"critical"}'
-    send firing errors-checkout "$(ts 120)" "$ZERO" "$labels" "5xx rate above 5% for 10 minutes."
+    labels='{"alertname":"HighErrorRate","cluster":"'"$cluster"'","namespace":"checkout","container":"web","severity":"critical"}'
+    send firing "errors-checkout-$cluster" "$(ts 120)" "$ZERO" "$labels" "5xx rate above 5% for 10 minutes."
     ;;
   *)
     echo "Unknown mode: $mode" >&2

@@ -15,6 +15,36 @@
   <span class="chip" th:each="e : ${labels}"><span class="k" th:text="${e.key}">k</span>=<span class="v" th:text="${e.value}">v</span></span>
 </span>
 
+<!-- Label filter controls (cluster, namespace, free matchers) for a toolbar form. -->
+<th:block th:fragment="labelFilter">
+  <label>Cluster
+    <select name="cluster">
+      <option value="">All clusters</option>
+      <option th:each="c : ${clusters}" th:value="${c}" th:text="${c}" th:selected="${c == filter.cluster()}">prod</option>
+    </select>
+  </label>
+  <label>Namespace
+    <select name="namespace">
+      <option value="">All namespaces</option>
+      <option th:each="n : ${namespaces}" th:value="${n}" th:text="${n}" th:selected="${n == filter.namespace()}">default</option>
+    </select>
+  </label>
+  <label class="grow">Label filter
+    <input type="text" name="filter" th:value="${filter.text()}" autocomplete="off"
+           placeholder='severity="critical", pod=~"api-.*"'>
+  </label>
+  <div th:replace="~{fragments :: filterErrors(false)}"></div>
+</th:block>
+
+<!-- Problems with the free-form filter; also swapped out-of-band after HTMX requests. -->
+<div th:fragment="filterErrors(oob)" id="filter-errors" class="field-error filter-errors"
+     th:hx-swap-oob="${oob} ? 'true'"><p th:each="e : ${filter.errors()}" th:text="${e}">error</p></div>
+
+<!-- Summary of the active label filter, e.g. "Filtered by cluster="prod" pod=~"api-.*"". -->
+<p th:fragment="activeFilter" th:if="${!filter.isEmpty()}" class="muted small">Filtered by
+  <span class="chips"><span class="chip" th:each="m : ${filter.allMatchers()}" th:text="${m}">k="v"</span></span>
+</p>
+
 <div th:fragment="flash" th:if="${flash != null}" class="flash" th:text="${flash}">Done.</div>
 
 </body>

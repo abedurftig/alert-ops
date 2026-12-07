@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 import dev.alertops.alert.AlertOccurrence;
+import dev.alertops.alert.LabelFilter;
 import dev.alertops.alert.ManualResolveService;
 import dev.alertops.rule.HandlingRule;
 import dev.alertops.rule.RuleMatch;
 import dev.alertops.rule.RuleService;
 import dev.alertops.support.Labels;
+import dev.alertops.web.FilterOptions;
 import dev.alertops.web.Htmx;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -25,7 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class AggregationController {
 
 	/** Default grouping when looking at all alerts: the typical "flapping workload" key. */
-	static final List<String> DEFAULT_ALL_GROUP_BY = List.of("alertname", "namespace", "container");
+	static final List<String> DEFAULT_ALL_GROUP_BY = List.of("alertname", "cluster", "namespace", "container");
 
 	private static final String LABEL_PARAM_PREFIX = "l.";
 
@@ -35,17 +37,28 @@ class AggregationController {
 
 	private final ManualResolveService resolveService;
 
-	AggregationController(AggregationService aggregations, RuleService rules, ManualResolveService resolveService) {
+	private final FilterOptions filterOptions;
+
+	AggregationController(AggregationService aggregations, RuleService rules, ManualResolveService resolveService,
+			FilterOptions filterOptions) {
 		this.aggregations = aggregations;
 		this.rules = rules;
 		this.resolveService = resolveService;
+		this.filterOptions = filterOptions;
 	}
 
 	@GetMapping("/aggregations")
 	String aggregations(@RequestParam(required = false) String rule, @RequestParam(required = false) String window,
-			@RequestParam(required = false) String groupBy, HttpServletRequest request, Model model) {
+			@RequestParam(required = false) String groupBy, @RequestParam Map<String, String> params,
+			HttpServletRequest request, Model model) {
 		List<HandlingRule> allRules = this.rules.findAll();
-		AggregationQuery query = query(rule, window, groupBy, allRules);
+		AggregationQuery query = query(rule, window, groupBy, params, allRules);
+		if (Htmx.isHtmx(request)) {
+			model.addAttribute("filter", query.filter());
+		}
+		else {
+			this.filterOptions.addTo(model, query.filter());
+		}
 		model.addAttribute("rules", allRules);
 		model.addAttribute("windows", TimeWindow.values());
 		model.addAttribute("query", query);
@@ -58,10 +71,11 @@ class AggregationController {
 	String group(@RequestParam(required = false) String rule, @RequestParam(required = false) String window,
 			@RequestParam(required = false) String groupBy, @RequestParam Map<String, String> params, Model model) {
 		List<HandlingRule> allRules = this.rules.findAll();
-		AggregationQuery query = query(rule, window, groupBy, allRules);
+		AggregationQuery query = query(rule, window, groupBy, params, allRules);
 		Map<String, String> labelValues = labelValues(query, params);
 		List<AlertOccurrence> occurrences = this.aggregations.occurrences(query, labelValues);
 		model.addAttribute("query", query);
+		model.addAttribute("filter", query.filter());
 		model.addAttribute("scopeName", scopeName(query.scope(), allRules));
 		model.addAttribute("labelValues", labelValues);
 		model.addAttribute("occurrences", occurrences);
@@ -73,7 +87,7 @@ class AggregationController {
 	String resolveGroup(@RequestParam(required = false) String rule, @RequestParam(required = false) String window,
 			@RequestParam(required = false) String groupBy, @RequestParam(required = false) String comment,
 			@RequestParam Map<String, String> params, Authentication authentication, RedirectAttributes redirect) {
-		AggregationQuery query = query(rule, window, groupBy, this.rules.findAll());
+		AggregationQuery query = query(rule, window, groupBy, params, this.rules.findAll());
 		Map<String, String> labelValues = labelValues(query, params);
 		List<Long> ids = this.aggregations.occurrences(query, labelValues)
 			.stream()
@@ -86,11 +100,13 @@ class AggregationController {
 		return "redirect:" + AggregationService.drillUrl(query, key);
 	}
 
-	private AggregationQuery query(String rule, String window, String groupBy, List<HandlingRule> allRules) {
+	private AggregationQuery query(String rule, String window, String groupBy, Map<String, String> params,
+			List<HandlingRule> allRules) {
 		RuleScope scope = RuleScope.parse(rule);
 		List<String> requested = Labels.parseList(groupBy);
 		List<String> effective = requested.isEmpty() ? defaultGroupBy(scope, allRules) : requested;
-		return new AggregationQuery(scope, TimeWindow.fromKey(window), effective);
+		LabelFilter filter = LabelFilter.of(params.get("cluster"), params.get("namespace"), params.get("filter"));
+		return new AggregationQuery(scope, TimeWindow.fromKey(window), effective, filter);
 	}
 
 	private static List<String> defaultGroupBy(RuleScope scope, List<HandlingRule> allRules) {

@@ -54,9 +54,9 @@ Open http://localhost:8080 and log in with one of the demo users from the import
 Send some sample alerts:
 
 ```bash
-scripts/send-test-alert.sh flap 6   # crash-looping container fires and resolves 6 times
-scripts/send-test-alert.sh sticky   # DiskFailure fires and resolves; stays open (sticky example rule)
-scripts/send-test-alert.sh firing   # one alert that stays firing
+scripts/send-test-alert.sh prod-eu flap 6   # crash-looping container fires and resolves 6 times
+scripts/send-test-alert.sh prod-eu sticky   # DiskFailure fires and resolves; stays open (sticky example rule)
+scripts/send-test-alert.sh prod-us firing   # one alert that stays firing
 ```
 
 The Keycloak admin console is at http://localhost:8180 (`admin` / `admin`).

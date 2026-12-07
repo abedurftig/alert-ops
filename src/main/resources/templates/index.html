@@ -8,8 +8,18 @@
     <span class="muted small">Refreshes every 15 seconds</span>
   </div>
 
+  <form id="active-filter" class="toolbar" th:hx-get="@{/}" hx-target="#active" hx-swap="outerHTML"
+        hx-push-url="true" hx-trigger="change, submit">
+    <th:block th:replace="~{fragments :: labelFilter}"></th:block>
+    <button type="submit" class="btn">Apply</button>
+  </form>
+
+  <!-- The refresh URL carries the current filter; it is re-rendered with every swap. -->
   <section id="active" th:fragment="active"
-           th:hx-get="@{/}" hx-trigger="every 15s [notEditing()], alert-resolved from:body" hx-swap="outerHTML">
+           th:hx-get="@{/} + ${filter.queryString().isEmpty() ? '' : '?' + filter.queryString()}"
+           hx-trigger="every 15s [notEditing()], alert-resolved from:body" hx-swap="outerHTML">
+    <div th:if="${htmx}" th:replace="~{fragments :: filterErrors(true)}"></div>
+    <p th:replace="~{fragments :: activeFilter}"></p>
 
     <div class="stats">
       <div class="stat">
@@ -55,7 +65,8 @@
         </tbody>
       </table>
     </div>
-    <p class="empty" th:if="${awaiting.isEmpty()}">Nothing is waiting for confirmation.</p>
+    <p class="empty" th:if="${awaiting.isEmpty()}"
+       th:text="${filter.isEmpty()} ? 'Nothing is waiting for confirmation.' : 'Nothing matching the filter is waiting for confirmation.'">Nothing is waiting for confirmation.</p>
 
     <h2>Firing</h2>
     <div class="table-wrap" th:if="${!firing.isEmpty()}">
@@ -87,7 +98,8 @@
         </tbody>
       </table>
     </div>
-    <p class="empty" th:if="${firing.isEmpty()}">No alerts are firing.</p>
+    <p class="empty" th:if="${firing.isEmpty()}"
+       th:text="${filter.isEmpty()} ? 'No alerts are firing.' : 'No firing alerts match the filter.'">No alerts are firing.</p>
   </section>
 </main>
 </body>

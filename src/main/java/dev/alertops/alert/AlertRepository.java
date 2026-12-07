@@ -116,28 +116,58 @@ public class AlertRepository {
 	}
 
 	public List<AlertOccurrence> findByState(AlertState state, int limit) {
-		return this.jdbc.sql(SELECT_SQL + " where o.state = :state order by o.starts_at desc limit :limit")
-			.param("state", state.name())
-			.param("limit", limit)
+		return findByState(state, LabelFilter.NONE, limit);
+	}
+
+	public List<AlertOccurrence> findByState(AlertState state, LabelFilter filter, int limit) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("state", state.name());
+		params.put("limit", limit);
+		String where = " where o.state = :state" + filter.sqlCondition(params);
+		return this.jdbc.sql(SELECT_SQL + where + " order by o.starts_at desc limit :limit")
+			.params(params)
 			.query(this.rowMapper)
 			.list();
 	}
 
-	public Map<AlertState, Long> countByState(Collection<AlertState> states) {
+	public Map<AlertState, Long> countByState(Collection<AlertState> states, LabelFilter filter) {
 		Map<AlertState, Long> counts = new HashMap<>();
 		states.forEach(s -> counts.put(s, 0L));
-		this.jdbc.sql("select state, count(*) as n from alert_occurrence where state in (:states) group by state")
-			.param("states", states.stream().map(Enum::name).toList())
+		Map<String, Object> params = new HashMap<>();
+		params.put("states", states.stream().map(Enum::name).toList());
+		String where = " where o.state in (:states)" + filter.sqlCondition(params);
+		this.jdbc.sql("select o.state, count(*) as n from alert_occurrence o" + where + " group by o.state")
+			.params(params)
 			.query((rs, i) -> counts.put(AlertState.valueOf(rs.getString("state")), rs.getLong("n")))
 			.list();
 		return counts;
 	}
 
-	public long countStartedSince(Instant since) {
-		return this.jdbc.sql("select count(*) from alert_occurrence where starts_at >= :since")
+	public long countStartedSince(Instant since, LabelFilter filter) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("since", Sql.ts(since));
+		String where = " where o.starts_at >= :since" + filter.sqlCondition(params);
+		return this.jdbc.sql("select count(*) from alert_occurrence o" + where).params(params).query(Long.class).single();
+	}
+
+	/**
+	 * Distinct values of one label among open occurrences and those that started since the
+	 * given instant, for filter dropdowns.
+	 */
+	public List<String> distinctLabelValues(String label, Instant since, int limit) {
+		return this.jdbc.sql("""
+				select distinct o.labels ->> :label as v
+				  from alert_occurrence o
+				 where o.labels ->> :label is not null
+				   and (o.starts_at >= :since or o.state in ('FIRING', 'AWAITING_MANUAL_RESOLVE'))
+				 order by v
+				 limit :limit
+				""")
+			.param("label", label)
 			.param("since", Sql.ts(since))
-			.query(Long.class)
-			.single();
+			.param("limit", limit)
+			.query(String.class)
+			.list();
 	}
 
 	public List<AlertEvent> findEvents(long occurrenceId) {

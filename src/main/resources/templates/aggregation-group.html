@@ -4,7 +4,7 @@
 <body>
 <main class="container">
   <p class="crumbs">
-    <a th:href="@{/aggregations(rule=${query.scope().key()}, window=${query.window().key()}, groupBy=${query.groupByText()})}">← Aggregations</a>
+    <a th:href="@{/aggregations(rule=${query.scope().key()}, window=${query.window().key()}, groupBy=${query.groupByText()})} + ${query.filter().queryString().isEmpty() ? '' : '&' + query.filter().queryString()}">← Aggregations</a>
   </p>
   <div class="page-head">
     <h1>Alert group</h1>
@@ -13,6 +13,7 @@
   <div th:replace="~{fragments :: flash}"></div>
 
   <p><span th:replace="~{fragments :: labels(${labelValues})}"></span></p>
+  <p th:replace="~{fragments :: activeFilter}"></p>
 
   <div class="stats">
     <div class="stat">
@@ -31,6 +32,9 @@
     <input type="hidden" name="window" th:value="${query.window().key()}">
     <input type="hidden" name="groupBy" th:value="${query.groupByText()}">
     <input type="hidden" th:each="e : ${labelValues}" th:name="|l.${e.key}|" th:value="${e.value}">
+    <input type="hidden" name="cluster" th:if="${filter.cluster() != null}" th:value="${filter.cluster()}">
+    <input type="hidden" name="namespace" th:if="${filter.namespace() != null}" th:value="${filter.namespace()}">
+    <input type="hidden" name="filter" th:if="${filter.text() != null}" th:value="${filter.text()}">
     <label class="grow">Comment
       <input type="text" name="comment" placeholder="Why is it safe to resolve these?" maxlength="2000">
     </label>
