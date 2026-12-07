@@ -339,7 +339,7 @@ dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; word-break: break-word; }
 .resolve-card { border-color: var(--awaiting); }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--border); }
-.timeline li { position: relative; padding: 4px 0 8px 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+.timeline li { position: relative; padding: 4px 0 8px 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .timeline li::before {
   content: "";
   position: absolute;
