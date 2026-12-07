@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${title}">alert-ops</title>
+  <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" th:href="@{/}">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a6 6 0 0 0-6 6v3.6l-1.7 3.4A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22Z"/></svg>
+    <span>alert-ops</span>
+  </a>
+  <nav>
+    <a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'">Active</a>
+    <a th:href="@{/aggregations}" th:classappend="${#strings.startsWith(currentPath, '/aggregations')} ? 'active'">Aggregations</a>
+    <a th:href="@{/rules}" th:classappend="${#strings.startsWith(currentPath, '/rules')} ? 'active'">Rules</a>
+    <a th:href="@{/notifications}" th:classappend="${#strings.startsWith(currentPath, '/notifications')} ? 'active'">Notifications</a>
+  </nav>
+  <div class="user">
+    <span class="user-name" th:text="${currentUser.displayName()}">user</span>
+    <span class="role" th:text="${currentUser.admin()} ? 'admin' : (${currentUser.operator()} ? 'operator' : 'viewer')">viewer</span>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="link">Log out</button>
+    </form>
+  </div>
+</header>
+<main th:replace="${content}"></main>
+<footer class="footer">Times shown in <span th:text="${@fmt.zone()}">UTC</span></footer>
+</body>
+</html>

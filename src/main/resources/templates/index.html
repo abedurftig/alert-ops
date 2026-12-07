@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Active alerts · alert-ops</title></head>
+<body>
+<main class="container">
+  <div class="page-head">
+    <h1>Active alerts</h1>
+    <span class="muted small">Refreshes every 15 seconds</span>
+  </div>
+
+  <section id="active" th:fragment="active"
+           th:hx-get="@{/}" hx-trigger="every 15s [notEditing()], alert-resolved from:body" hx-swap="outerHTML">
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-value" th:text="${firingCount}">0</span>
+        <span class="stat-label">Firing</span>
+      </div>
+      <div class="stat" th:classappend="${awaitingCount > 0} ? 'attention'">
+        <span class="stat-value" th:text="${awaitingCount}">0</span>
+        <span class="stat-label">Awaiting manual resolve</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" th:text="${fires24h}">0</span>
+        <span class="stat-label">Firing episodes in the last 24h</span>
+      </div>
+    </div>
+
+    <h2>Awaiting manual resolve</h2>
+    <p class="muted small">Resolved by Alertmanager, but a sticky rule requires an operator to confirm.</p>
+    <div class="table-wrap" th:if="${!awaiting.isEmpty()}">
+      <table>
+        <thead>
+        <tr><th>Alert</th><th>Labels</th><th>Fired</th><th>Resolved upstream</th><th>Rule</th><th th:if="${currentUser.operator()}"></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${awaiting}">
+          <td>
+            <a class="alertname" th:href="@{/alerts/{id}(id=${a.id()})}" th:text="${a.alertname()}">Alert</a>
+            <span th:replace="~{fragments :: severity(${a.severity()})}"></span>
+            <div class="muted small clamp" th:text="${a.summary()}"></div>
+          </td>
+          <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
+          <td th:title="${@fmt.ts(a.startsAt())}" th:text="${@fmt.ago(a.startsAt())}">5m ago</td>
+          <td th:title="${@fmt.ts(a.resolvedUpstreamAt())}" th:text="${@fmt.ago(a.resolvedUpstreamAt())}">1m ago</td>
+          <td class="small" th:text="${a.ruleName() ?: 'Default'}">rule</td>
+          <td th:if="${currentUser.operator()}">
+            <form class="inline-resolve" th:hx-post="@{/alerts/{id}/resolve(id=${a.id()})}"
+                  hx-target="closest tr" hx-swap="outerHTML">
+              <input type="text" name="comment" placeholder="Comment (optional)" maxlength="2000">
+              <button type="submit" class="btn primary small">Resolve</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${awaiting.isEmpty()}">Nothing is waiting for confirmation.</p>
+
+    <h2>Firing</h2>
+    <div class="table-wrap" th:if="${!firing.isEmpty()}">
+      <table>
+        <thead>
+        <tr><th>Alert</th><th>Labels</th><th>Started</th><th>Notifications</th><th>Rule</th><th th:if="${currentUser.operator()}"></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${firing}">
+          <td>
+            <a class="alertname" th:href="@{/alerts/{id}(id=${a.id()})}" th:text="${a.alertname()}">Alert</a>
+            <span th:replace="~{fragments :: severity(${a.severity()})}"></span>
+            <span th:if="${a.sticky()}" class="badge sticky" title="Requires manual resolve">sticky</span>
+            <div class="muted small clamp" th:text="${a.summary()}"></div>
+          </td>
+          <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
+          <td th:title="${@fmt.ts(a.startsAt())}" th:text="${@fmt.ago(a.startsAt())}">5m ago</td>
+          <td class="num" th:text="${a.notifyCount()}">1</td>
+          <td class="small" th:text="${a.ruleName() ?: 'Default'}">rule</td>
+          <td th:if="${currentUser.operator()}">
+            <form th:if="${a.isManuallyResolvable()}" class="inline-resolve"
+                  th:hx-post="@{/alerts/{id}/resolve(id=${a.id()})}" hx-target="closest tr" hx-swap="outerHTML"
+                  hx-confirm="This alert is still firing. Resolve it anyway?">
+              <input type="text" name="comment" placeholder="Comment (optional)" maxlength="2000">
+              <button type="submit" class="btn small">Resolve</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${firing.isEmpty()}">No alerts are firing.</p>
+  </section>
+</main>
+</body>
+</html>

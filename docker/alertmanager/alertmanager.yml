@@ -1,0 +1,27 @@
+# Example Alertmanager configuration that forwards every alert, un-grouped, to alert-ops
+# in addition to the existing receivers.
+route:
+  receiver: default
+  routes:
+    - receiver: alert-ops
+      # '...' disables grouping: every alert is sent in its own notification.
+      group_by: ['...']
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 4h
+      # keep routing to the other receivers as well
+      continue: true
+
+receivers:
+  - name: default
+  - name: alert-ops
+    webhook_configs:
+      - url: http://alert-ops:8080/api/v1/alertmanager/webhook
+        # required: resolved notifications drive the alert lifecycle
+        send_resolved: true
+        max_alerts: 0
+        http_config:
+          oauth2:
+            client_id: alertmanager
+            client_secret: alertmanager-secret   # use client_secret_file in production
+            token_url: http://keycloak:8180/realms/alert-ops/protocol/openid-connect/token

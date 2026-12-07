@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Alert group · alert-ops</title></head>
+<body>
+<main class="container">
+  <p class="crumbs">
+    <a th:href="@{/aggregations(rule=${query.scope().key()}, window=${query.window().key()}, groupBy=${query.groupByText()})}">← Aggregations</a>
+  </p>
+  <div class="page-head">
+    <h1>Alert group</h1>
+    <span class="muted" th:text="|${scopeName} · ${query.window().label()}|">All alerts · Last 24 hours</span>
+  </div>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <p><span th:replace="~{fragments :: labels(${labelValues})}"></span></p>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-value" th:text="${occurrences.size()}">0</span>
+      <span class="stat-label">Firing episodes</span>
+    </div>
+    <div class="stat" th:classappend="${resolvable > 0} ? 'attention'">
+      <span class="stat-value" th:text="${resolvable}">0</span>
+      <span class="stat-label">Can be resolved manually</span>
+    </div>
+  </div>
+
+  <form th:if="${resolvable > 0 and currentUser.operator()}" class="toolbar" method="post"
+        th:action="@{/aggregations/group/resolve}">
+    <input type="hidden" name="rule" th:value="${query.scope().key()}">
+    <input type="hidden" name="window" th:value="${query.window().key()}">
+    <input type="hidden" name="groupBy" th:value="${query.groupByText()}">
+    <input type="hidden" th:each="e : ${labelValues}" th:name="|l.${e.key}|" th:value="${e.value}">
+    <label class="grow">Comment
+      <input type="text" name="comment" placeholder="Why is it safe to resolve these?" maxlength="2000">
+    </label>
+    <button type="submit" class="btn primary" th:text="|Resolve ${resolvable} sticky alert(s)|"
+            onclick="return confirm('Resolve all sticky alerts in this group?')">Resolve all</button>
+  </form>
+
+  <div class="table-wrap" th:if="${!occurrences.isEmpty()}">
+    <table>
+      <thead>
+      <tr><th>Started</th><th>Ended</th><th>Duration</th><th>State</th><th class="num">Notifications</th><th>Labels</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="a : ${occurrences}">
+        <td><a th:href="@{/alerts/{id}(id=${a.id()})}" th:text="${@fmt.ts(a.startsAt())}">start</a></td>
+        <td th:text="${@fmt.ts(a.endsAt())}">end</td>
+        <td th:text="${@fmt.duration(a.startsAt(), a.endsAt())}">5m</td>
+        <td><span th:replace="~{fragments :: state(${a.state()})}"></span></td>
+        <td class="num" th:text="${a.notifyCount()}">1</td>
+        <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" th:if="${occurrences.isEmpty()}">No firing episodes for this group in the window.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Empty response body for HTMX swaps that remove an element. -->
+<th:block th:fragment="empty"></th:block>
+
+<span th:fragment="state(state)" class="badge" th:classappend="${'state-' + state.cssClass()}"
+      th:text="${state.displayName()}">Firing</span>
+
+<span th:fragment="severity(severity)" th:if="${!#strings.isEmpty(severity)}" class="badge"
+      th:classappend="${'sev-' + severity}" th:text="${severity}">critical</span>
+
+<span th:fragment="labels(labels)" class="chips">
+  <span class="chip" th:each="e : ${labels}"><span class="k" th:text="${e.key}">k</span>=<span class="v" th:text="${e.value}">v</span></span>
+</span>
+
+<div th:fragment="flash" th:if="${flash != null}" class="flash" th:text="${flash}">Done.</div>
+
+</body>
+</html>

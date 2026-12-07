@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: 'postgres:17'
+    environment:
+      - 'POSTGRES_DB=alertops'
+      - 'POSTGRES_USER=alertops'
+      - 'POSTGRES_PASSWORD=alertops'
+    ports:
+      - '5433:5432'
+    volumes:
+      - 'pgdata:/var/lib/postgresql/data'
+
+  keycloak:
+    image: 'quay.io/keycloak/keycloak:26.8.2'
+    command: ['start-dev', '--import-realm', '--http-port=8180']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Fixed frontend URL so tokens always carry the same issuer, whether they are
+      # requested from the browser (localhost) or from other containers (keycloak:8180).
+      KC_HOSTNAME: 'http://localhost:8180'
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+    ports:
+      - '8180:8180'
+    volumes:
+      - './docker/keycloak:/opt/keycloak/data/import:ro'
+    labels:
+      org.springframework.boot.ignore: 'true'
+
+volumes:
+  pgdata:

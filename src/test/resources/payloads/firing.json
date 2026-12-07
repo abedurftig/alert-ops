@@ -1,0 +1,49 @@
+{
+  "receiver": "alert-ops",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "KubePodCrashLooping",
+        "container": "api",
+        "namespace": "payments",
+        "pod": "api-7d9f8b6c5-x2x9k",
+        "prometheus": "monitoring/k8s",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "Pod payments/api-7d9f8b6c5-x2x9k (api) is in waiting state (reason: \"CrashLoopBackOff\").",
+        "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepodcrashlooping",
+        "summary": "Pod is crash looping."
+      },
+      "startsAt": "2026-12-07T10:15:30.123Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://prometheus.local/graph?g0.expr=max_over_time%28kube_pod_container_status_waiting_reason%5B5m%5D%29+%3E%3D+1",
+      "fingerprint": "6b2c4f0d8e1a7c39"
+    }
+  ],
+  "groupLabels": {
+    "alertname": "KubePodCrashLooping",
+    "container": "api",
+    "namespace": "payments",
+    "pod": "api-7d9f8b6c5-x2x9k",
+    "prometheus": "monitoring/k8s",
+    "severity": "warning"
+  },
+  "commonLabels": {
+    "alertname": "KubePodCrashLooping",
+    "container": "api",
+    "namespace": "payments",
+    "pod": "api-7d9f8b6c5-x2x9k",
+    "prometheus": "monitoring/k8s",
+    "severity": "warning"
+  },
+  "commonAnnotations": {
+    "summary": "Pod is crash looping."
+  },
+  "externalURL": "http://alertmanager.local",
+  "version": "4",
+  "groupKey": "{}/{}:{alertname=\"KubePodCrashLooping\", container=\"api\", namespace=\"payments\"}",
+  "truncatedAlerts": 0
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Rules · alert-ops</title></head>
+<body>
+<main class="container">
+  <div class="page-head">
+    <h1>Handling rules</h1>
+    <div class="actions" th:if="${currentUser.admin()}">
+      <button type="button" class="btn" th:hx-post="@{/rules/reapply}" hx-target="#reapply-result"
+              title="Re-assign recent occurrences to the current rules">Re-apply rules</button>
+      <button type="button" class="btn primary" th:hx-get="@{/rules/new}" hx-target="#editor"
+              hx-swap="outerHTML">New rule</button>
+    </div>
+  </div>
+  <p class="muted">Rules are evaluated in priority order (lowest first); the first enabled rule whose matchers all match an
+    alert's labels decides how it is grouped and whether it is <em>sticky</em> (needs a manual resolve even after
+    Alertmanager resolved it). Alerts that match no rule are grouped by <code>alertname</code> and are not sticky.</p>
+  <div id="reapply-result"></div>
+
+  <div id="editor"></div>
+
+  <div class="table-wrap" th:if="${!rules.isEmpty()}">
+    <table>
+      <thead>
+      <tr><th class="num">Priority</th><th>Name</th><th>Matchers</th><th>Group by</th><th>Sticky</th><th>Enabled</th><th th:if="${currentUser.admin()}"></th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="r : ${rules}" th:classappend="${!r.enabled()} ? 'disabled'">
+        <td class="num" th:text="${r.priority()}">10</td>
+        <td>
+          <a class="strong" th:href="@{/aggregations(rule=${r.id()})}" th:text="${r.name()}" title="Show aggregation">Rule</a>
+          <div class="muted small" th:text="${r.description()}"></div>
+        </td>
+        <td><code class="small" th:text="${r.matchersText()}">{}</code></td>
+        <td th:text="${r.groupByText()}">alertname</td>
+        <td><span th:if="${r.sticky()}" class="badge sticky">sticky</span></td>
+        <td th:text="${r.enabled()} ? 'yes' : 'no'">yes</td>
+        <td th:if="${currentUser.admin()}">
+          <button type="button" class="btn small" th:hx-get="@{/rules/{id}/edit(id=${r.id()})}" hx-target="#editor"
+                  hx-swap="outerHTML">Edit</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" th:if="${rules.isEmpty()}">No rules yet. All alerts are grouped by <code>alertname</code>.</p>
+</main>
+
+<!-- ===== Fragments ===== -->
+
+<section id="editor" class="card editor" th:fragment="editor">
+  <h2 th:text="${rule.isNew()} ? 'New rule' : |Edit rule: ${rule.name}|">Rule</h2>
+  <form th:object="${rule}" th:hx-post="${rule.isNew()} ? @{/rules} : @{/rules/{id}(id=${rule.id})}"
+        hx-target="#editor" hx-swap="outerHTML">
+    <div class="errors" th:if="${#fields.hasErrors('matchers*') or #fields.hasGlobalErrors()}">
+      <p th:each="e : ${#fields.errors('matchers*')}" th:text="${e}"></p>
+      <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+    </div>
+    <div class="form-grid">
+      <label class="span-2">Name
+        <input type="text" th:field="*{name}" required maxlength="200" th:errorclass="invalid">
+        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+      </label>
+      <label>Priority
+        <input type="number" th:field="*{priority}" min="0" required th:errorclass="invalid">
+        <span class="field-error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></span>
+      </label>
+      <label class="span-3">Description
+        <input type="text" th:field="*{description}" maxlength="2000">
+      </label>
+      <label class="span-2">Group by labels
+        <input type="text" th:field="*{groupBy}" placeholder="alertname, namespace, container" required th:errorclass="invalid">
+        <span class="field-error" th:if="${#fields.hasErrors('groupBy')}" th:errors="*{groupBy}"></span>
+      </label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" th:field="*{enabled}"> Enabled</label>
+        <label class="check" title="Keep the alert open until an operator resolves it, even after Alertmanager resolved it">
+          <input type="checkbox" th:field="*{sticky}"> Sticky (manual resolve)</label>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Matchers <span class="muted small">(all must match; missing labels count as empty; regexes are anchored)</span></legend>
+      <div id="matchers">
+        <th:block th:each="r, stat : *{matchers}" th:if="${r != null and r.label != null}"
+                  th:with="index=${stat.index}, row=${r}">
+          <div th:replace="~{rules :: matcher-row}"></div>
+        </th:block>
+      </div>
+      <button type="button" class="btn small" th:hx-get="@{/rules/matcher-row}" hx-target="#matchers"
+              hx-swap="beforeend" hx-vals="js:{index: nextMatcherIndex()}">+ Add matcher</button>
+    </fieldset>
+
+    <div id="preview" class="preview"></div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn primary">Save</button>
+      <button type="button" class="btn" th:hx-post="@{/rules/preview}" hx-target="#preview">Preview matches</button>
+      <button type="button" class="btn ghost" onclick="this.closest('#editor').replaceChildren()">Cancel</button>
+      <span class="spacer"></span>
+      <button th:if="${!rule.isNew()}" type="button" class="btn danger"
+              th:hx-delete="@{/rules/{id}(id=${rule.id})}" hx-confirm="Delete this rule? Occurrences keep their history.">Delete</button>
+    </div>
+  </form>
+</section>
+
+<div class="matcher-row" th:fragment="matcher-row" th:attr="data-index=${index}">
+  <input type="text" th:name="|matchers[${index}].label|" th:value="${row.label}" placeholder="label"
+         aria-label="Label name">
+  <select th:name="|matchers[${index}].op|" aria-label="Operator">
+    <option th:each="op : ${ops}" th:value="${op.symbol()}" th:text="${op.symbol()}"
+            th:selected="${op.symbol() == row.op}">=</option>
+  </select>
+  <input type="text" th:name="|matchers[${index}].value|" th:value="${row.value}" placeholder="value" aria-label="Value">
+  <button type="button" class="btn icon" title="Remove matcher" onclick="this.closest('.matcher-row').remove()">×</button>
+</div>
+
+<div th:fragment="preview" class="preview-result">
+  <p th:if="${preview.error() != null}" class="field-error" th:text="${preview.error()}"></p>
+  <th:block th:if="${preview.error() == null}">
+    <p>
+      Matches <strong th:text="${preview.matched()}">0</strong> of <span th:text="${preview.total()}">0</span>
+      firing episodes from the last <span th:text="${preview.windowDays()}">7</span> days, in
+      <strong th:text="${preview.groups()}">0</strong> groups.
+      <span class="muted small">Rule priority is ignored here.</span>
+    </p>
+    <ul class="chips" th:if="${!preview.topAlertnames().isEmpty()}">
+      <li class="chip" th:each="e : ${preview.topAlertnames()}"><span class="k" th:text="${e.key}"></span> <span class="v" th:text="|× ${e.value}|"></span></li>
+    </ul>
+  </th:block>
+</div>
+
+<div th:fragment="reapplied" class="flash" th:text="|Rules re-applied: ${reapplied} occurrence(s) re-assigned.|"></div>
+</body>
+</html>

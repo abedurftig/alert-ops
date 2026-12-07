@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: alert-ops
+  datasource:
+    url: ${ALERTOPS_DB_URL:jdbc:postgresql://localhost:5433/alertops}
+    username: ${ALERTOPS_DB_USER:alertops}
+    password: ${ALERTOPS_DB_PASSWORD:alertops}
+  docker:
+    compose:
+      lifecycle-management: start-only
+  threads:
+    virtual:
+      enabled: true
+  security:
+    oauth2:
+      # Endpoints are configured explicitly (instead of issuer-uri discovery) so the app
+      # starts even while Keycloak is still booting.
+      client:
+        registration:
+          keycloak:
+            client-id: ${ALERTOPS_OIDC_CLIENT_ID:alert-ops-ui}
+            client-secret: ${ALERTOPS_OIDC_CLIENT_SECRET:alert-ops-ui-secret}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            authorization-uri: ${alertops.oidc.realm-url}/protocol/openid-connect/auth
+            token-uri: ${alertops.oidc.backchannel-realm-url}/protocol/openid-connect/token
+            jwk-set-uri: ${alertops.oidc.backchannel-realm-url}/protocol/openid-connect/certs
+            user-info-uri: ${alertops.oidc.backchannel-realm-url}/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username
+
+alertops:
+  oidc:
+    # Public (browser-facing) realm URL; also the expected token issuer.
+    realm-url: ${ALERTOPS_OIDC_REALM_URL:http://localhost:8180/realms/alert-ops}
+    # Realm URL used for server-to-server calls (differs when running inside a cluster).
+    backchannel-realm-url: ${ALERTOPS_OIDC_BACKCHANNEL_REALM_URL:${alertops.oidc.realm-url}}
+    end-session-uri: ${alertops.oidc.realm-url}/protocol/openid-connect/logout
+  retention:
+    notifications: 30d
+    resolved-occurrences: 180d
+    cron: "0 15 3 * * *"
+  rules:
+    # When a rule is created/changed, occurrences that started within this window are re-assigned.
+    reapply-window: 30d
+  ui:
+    zone: ${ALERTOPS_UI_ZONE:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  flyway:
+    locations: classpath:db/migration,classpath:db/examples

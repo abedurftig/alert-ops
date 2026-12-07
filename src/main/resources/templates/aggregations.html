@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Aggregations · alert-ops</title></head>
+<body>
+<main class="container">
+  <div class="page-head">
+    <h1>Aggregations</h1>
+  </div>
+  <p class="muted">How often alerts started firing, grouped by label values. Each fire-and-resolve cycle counts as one firing episode.</p>
+
+  <form id="agg-form" class="toolbar" th:hx-get="@{/aggregations}" hx-target="#results" hx-swap="outerHTML"
+        hx-push-url="true" hx-trigger="change, submit" hx-indicator="#agg-form">
+    <label>Scope
+      <select name="rule" onchange="this.form.groupBy.value = ''">
+        <option value="all" th:selected="${query.scope().key() == 'all'}">All alerts</option>
+        <option th:each="r : ${rules}" th:value="${r.id()}" th:text="|Rule: ${r.name()}|"
+                th:selected="${query.scope().key() == #strings.toString(r.id())}">Rule</option>
+        <option value="default" th:selected="${query.scope().key() == 'default'}">No matching rule (default)</option>
+      </select>
+    </label>
+    <label>Window
+      <select name="window">
+        <option th:each="w : ${windows}" th:value="${w.key()}" th:text="${w.label()}"
+                th:selected="${w == query.window()}">24h</option>
+      </select>
+    </label>
+    <label class="grow">Group by labels
+      <input id="groupBy" type="text" name="groupBy" th:value="${query.groupByText()}"
+             placeholder="alertname, namespace, container">
+    </label>
+    <button type="submit" class="btn">Apply</button>
+  </form>
+
+  <section id="results" th:fragment="results">
+    <!-- Keep the group-by input in sync with the effective grouping (e.g. after changing the scope). -->
+    <input th:if="${htmx}" id="groupBy" type="text" name="groupBy" th:value="${query.groupByText()}"
+           placeholder="alertname, namespace, container" hx-swap-oob="true">
+
+    <p class="summary">
+      <strong th:text="${result.groups().size()}">0</strong> groups,
+      <strong th:text="${result.totalFires()}">0</strong> firing episodes between
+      <span th:text="${@fmt.shortTs(result.from())}"></span> and <span th:text="${@fmt.shortTs(result.to())}"></span>.
+      <span th:if="${result.truncated()}" class="warn">Showing the top groups only.</span>
+    </p>
+
+    <div class="table-wrap" th:if="${!result.groups().isEmpty()}">
+      <table class="agg">
+        <thead>
+        <tr>
+          <th th:each="l : ${query.groupBy()}" th:text="${l}">label</th>
+          <th class="num">Fires</th>
+          <th class="num" title="Average firing episodes per 24 hours in the window">Per 24h</th>
+          <th class="num">Firing now</th>
+          <th class="num">Awaiting</th>
+          <th>Last fired</th>
+          <th th:text="|Trend (${query.window().buckets()} × ${@fmt.human(query.window().bucketSize())})|">Trend</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${result.groups()}" class="clickable" th:attr="data-href=@{${g.drillUrl()}}">
+          <td th:each="e, s : ${g.labels()}">
+            <a th:if="${s.first}" th:href="@{${g.drillUrl()}}" th:text="${@fmt.orDash(e.value)}">value</a>
+            <span th:unless="${s.first}" th:text="${@fmt.orDash(e.value)}">value</span>
+          </td>
+          <td class="num strong" th:text="${g.fireCount()}">0</td>
+          <td class="num" th:text="${g.firesPer24h()}">0</td>
+          <td class="num"><span th:if="${g.firingNow() > 0}" class="badge state-firing" th:text="${g.firingNow()}">0</span></td>
+          <td class="num"><span th:if="${g.awaiting() > 0}" class="badge state-awaiting-manual-resolve" th:text="${g.awaiting()}">0</span></td>
+          <td th:title="${@fmt.ts(g.lastFired())}" th:text="${@fmt.ago(g.lastFired())}">1h ago</td>
+          <td>
+            <th:block th:with="svg=${@fmt.sparkline(g.sparkline())}" th:utext="${svg}"></th:block>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${result.groups().isEmpty()}">No firing episodes in this window.</p>
+  </section>
+</main>
+</body>
+</html>

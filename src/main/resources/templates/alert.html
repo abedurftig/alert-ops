@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Alert · alert-ops</title></head>
+<body>
+<main class="container">
+  <p class="crumbs"><a th:href="@{/}">← Active alerts</a></p>
+  <div class="page-head">
+    <h1 th:text="${alert.alertname()}">Alert</h1>
+    <span th:replace="~{fragments :: state(${alert.state()})}"></span>
+    <span th:replace="~{fragments :: severity(${alert.severity()})}"></span>
+    <span th:if="${alert.sticky()}" class="badge sticky">sticky</span>
+  </div>
+  <div th:replace="~{fragments :: flash}"></div>
+  <p class="lead" th:if="${!#strings.isEmpty(alert.summary())}" th:text="${alert.summary()}">Summary</p>
+
+  <section class="card resolve-card" th:if="${alert.isManuallyResolvable() and currentUser.operator()}">
+    <h2>Resolve manually</h2>
+    <p class="muted small" th:if="${alert.state().name() == 'AWAITING_MANUAL_RESOLVE'}">
+      Alertmanager reported this alert as resolved <span th:text="${@fmt.ago(alert.resolvedUpstreamAt())}"></span>.
+      A sticky rule requires an operator to confirm it.
+    </p>
+    <p class="muted small" th:if="${alert.state().name() == 'FIRING'}">This alert is still firing.</p>
+    <form method="post" th:action="@{/alerts/{id}/resolve(id=${alert.id()})}" class="toolbar">
+      <label class="grow">Comment
+        <input type="text" name="comment" placeholder="What was done?" maxlength="2000">
+      </label>
+      <button type="submit" class="btn primary">Resolve</button>
+    </form>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="kv">
+        <dt>Started</dt><dd th:text="${@fmt.ts(alert.startsAt())}"></dd>
+        <dt>Ended</dt><dd th:text="${@fmt.ts(alert.endsAt())}"></dd>
+        <dt>Duration</dt><dd th:text="${@fmt.duration(alert.startsAt(), alert.endsAt())}"></dd>
+        <dt>Notifications</dt>
+        <dd th:text="|${alert.notifyCount()} (first ${@fmt.ts(alert.firstNotifiedAt())}, last ${@fmt.ts(alert.lastNotifiedAt())})|"></dd>
+        <dt>Rule</dt>
+        <dd>
+          <a th:if="${alert.ruleId() != null}" th:href="@{/rules}" th:text="${alert.ruleName()}">rule</a>
+          <span th:if="${alert.ruleId() == null}">Default</span>
+        </dd>
+        <th:block th:if="${alert.resolvedUpstreamAt() != null}">
+          <dt>Resolved upstream</dt><dd th:text="${@fmt.ts(alert.resolvedUpstreamAt())}"></dd>
+        </th:block>
+        <th:block th:if="${alert.resolvedBy() != null}">
+          <dt>Resolved by</dt><dd th:text="|${alert.resolvedBy()} at ${@fmt.ts(alert.resolvedAt())}|"></dd>
+          <dt>Comment</dt><dd th:text="${@fmt.orDash(alert.resolveComment())}"></dd>
+        </th:block>
+        <dt>Fingerprint</dt><dd><code th:text="${alert.fingerprint()}"></code></dd>
+        <th:block th:if="${!#strings.isEmpty(alert.generatorUrl())}">
+          <dt>Source</dt><dd><a th:href="${alert.generatorUrl()}" target="_blank" rel="noopener">Open in Prometheus ↗</a></dd>
+        </th:block>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Labels</h2>
+      <table class="compact">
+        <tr th:each="e : ${@fmt.sorted(alert.labels())}"><th th:text="${e.key}"></th><td><code th:text="${e.value}"></code></td></tr>
+      </table>
+      <th:block th:if="${!alert.annotations().isEmpty()}">
+        <h2>Annotations</h2>
+        <table class="compact">
+          <tr th:each="e : ${@fmt.sorted(alert.annotations())}"><th th:text="${e.key}"></th><td class="pre" th:text="${e.value}"></td></tr>
+        </table>
+      </th:block>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Timeline</h2>
+    <ol class="timeline">
+      <li th:each="e : ${events}" th:classappend="${'ev-' + #strings.toLowerCase(e.type().name())}">
+        <span class="when" th:text="${@fmt.ts(e.occurredAt())}"></span>
+        <span class="what" th:switch="${e.type().name()}">
+          <span th:case="'FIRING'">Firing notification</span>
+          <span th:case="'RESOLVED'">Resolved notification</span>
+          <span th:case="'MANUAL_RESOLVE'" th:text="|Manually resolved by ${e.actor()}|"></span>
+        </span>
+        <span class="muted small" th:if="${e.detail() != null}" th:text="${e.detail()}"></span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="card" th:if="${history.size() > 1}">
+    <h2>Other episodes of this alert</h2>
+    <table>
+      <thead><tr><th>Started</th><th>Ended</th><th>Duration</th><th>State</th></tr></thead>
+      <tbody>
+      <tr th:each="h : ${history}" th:classappend="${h.id() == alert.id()} ? 'current'">
+        <td><a th:href="@{/alerts/{id}(id=${h.id()})}" th:text="${@fmt.ts(h.startsAt())}"></a></td>
+        <td th:text="${@fmt.ts(h.endsAt())}"></td>
+        <td th:text="${@fmt.duration(h.startsAt(), h.endsAt())}"></td>
+        <td><span th:replace="~{fragments :: state(${h.state()})}"></span></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
