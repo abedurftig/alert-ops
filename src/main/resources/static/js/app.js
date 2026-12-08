@@ -17,7 +17,12 @@
   // in an empty response that Safari saves as an "Unknown" download.
   document.body.addEventListener('htmx:response:error', (event) => {
     if (event.detail.ctx.response.status === 401) {
-      showSessionExpired();
+      const notice = document.getElementById('session-expired');
+      if (notice) {
+        // Log in again on the current URL, so the label filter is kept.
+        notice.querySelector('a').href = window.location.href;
+        notice.hidden = false;
+      }
     }
   });
 
@@ -68,22 +73,12 @@
   });
 })();
 
-let sessionExpired = false;
-
-function showSessionExpired() {
-  sessionExpired = true;
-  const notice = document.getElementById('session-expired');
-  if (notice) {
-    // Log in again on the current URL, so the label filter is kept.
-    notice.querySelector('a').href = window.location.href;
-    notice.hidden = false;
-  }
-}
-
-// Used in hx-trigger filters for polling: stop after the session expired, skip while the tab
-// is in the background, and don't refresh a region while the user types into it.
+// Used in hx-trigger filters for polling (global, as htmx evaluates filters in global scope):
+// stop once the session-expired notice is shown, skip while the tab is in the background, and
+// don't refresh a region while the user types into it.
 function canRefresh() {
-  if (sessionExpired || document.hidden) {
+  const notice = document.getElementById('session-expired');
+  if ((notice && !notice.hidden) || document.hidden) {
     return false;
   }
   const active = document.activeElement;
