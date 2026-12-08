@@ -17,7 +17,7 @@
   <!-- The refresh URL carries the current filter; it is re-rendered with every swap. -->
   <section id="active" th:fragment="active"
            th:hx-get="@{/} + ${filter.queryString().isEmpty() ? '' : '?' + filter.queryString()}"
-           hx-trigger="every 15s [notEditing()], alert-resolved from:body" hx-swap="outerHTML">
+           hx-trigger="every 15s [canRefresh()], alert-resolved from:body" hx-swap="outerHTML">
     <div th:if="${htmx}" th:replace="~{fragments :: filterErrors(true)}"></div>
     <p th:replace="~{fragments :: activeFilter}"></p>
 

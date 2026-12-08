@@ -11,11 +11,13 @@
     }
   });
 
-  // The session expired or the IdP redirect could not be followed by XHR: reload to log in again.
+  // The session expired (or the IdP redirect could not be followed by XHR): show a notice and
+  // stop polling. Don't reload automatically: a script-initiated navigation into the login
+  // redirect, e.g. right after the machine wakes up and the IdP is not reachable yet, can end
+  // in an empty response that Safari saves as an "Unknown" download.
   document.body.addEventListener('htmx:response:error', (event) => {
-    const status = event.detail.ctx.response.status;
-    if (status === 401) {
-      window.location.reload();
+    if (event.detail.ctx.response.status === 401) {
+      showSessionExpired();
     }
   });
 
@@ -66,8 +68,24 @@
   });
 })();
 
-// Used in hx-trigger filters: don't refresh a region while the user types into it.
-function notEditing() {
+let sessionExpired = false;
+
+function showSessionExpired() {
+  sessionExpired = true;
+  const notice = document.getElementById('session-expired');
+  if (notice) {
+    // Log in again on the current URL, so the label filter is kept.
+    notice.querySelector('a').href = window.location.href;
+    notice.hidden = false;
+  }
+}
+
+// Used in hx-trigger filters for polling: stop after the session expired, skip while the tab
+// is in the background, and don't refresh a region while the user types into it.
+function canRefresh() {
+  if (sessionExpired || document.hidden) {
+    return false;
+  }
   const active = document.activeElement;
   return !(active && active.closest && active.closest('form') && active.matches('input, select, textarea'));
 }

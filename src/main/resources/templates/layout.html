@@ -49,6 +49,9 @@
     </form>
   </div>
 </header>
+<div id="session-expired" class="notice" role="alert" hidden>
+  Your session has expired. <a th:href="@{/}">Log in again</a>
+</div>
 <main th:replace="${content}"></main>
 <footer class="footer">Times shown in <span th:text="${@fmt.zone()}">UTC</span></footer>
 </body>
