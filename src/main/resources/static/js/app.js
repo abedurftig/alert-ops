@@ -26,6 +26,20 @@
     }
   });
 
+  // Server not reachable (no response at all, e.g. stopped or restarting): show a notice but keep
+  // polling, and hide it again as soon as any request gets a response.
+  const unreachable = document.getElementById('server-unreachable');
+  document.body.addEventListener('htmx:error', (event) => {
+    if (unreachable && event.detail.ctx && !event.detail.ctx.response) {
+      unreachable.hidden = false;
+    }
+  });
+  document.body.addEventListener('htmx:after:request', () => {
+    if (unreachable) {
+      unreachable.hidden = true;
+    }
+  });
+
   // Color theme switcher: "system" follows the OS, "light"/"dark" override it (saved per browser).
   const themeSelect = document.getElementById('theme-select');
   if (themeSelect) {

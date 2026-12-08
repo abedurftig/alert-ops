@@ -8,6 +8,7 @@ import dev.alertops.IntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -37,6 +38,18 @@ class  UiIntegrationTest extends IntegrationTest {
 	@Test
 	void unauthenticatedHtmxRequestGets401() throws Exception {
 		this.mvc.perform(get("/").header("HX-Request", "true")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void htmxRequestIsNotReplayedAfterLogin() throws Exception {
+		// A poll that hit an expired session must not become the saved request: the redirect
+		// back after login (/?continue) would replay its HX-Request header and get an empty 401.
+		MockHttpSession session = new MockHttpSession();
+		this.mvc.perform(get("/").header("HX-Request", "true").accept(MediaType.TEXT_HTML).session(session))
+			.andExpect(status().isUnauthorized());
+		this.mvc.perform(get("/?continue").accept(MediaType.TEXT_HTML).session(session))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(header().string("Location", containsString("/oauth2/authorization/keycloak")));
 	}
 
 	@Test

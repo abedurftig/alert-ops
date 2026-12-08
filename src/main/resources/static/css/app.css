@@ -184,7 +184,7 @@ h2 { font-size: 15px; margin: 24px 0 8px; }
   margin: 8px 0 16px;
 }
 
-/* Shown by app.js when an HTMX request gets 401 (session expired). */
+/* Banners shown by app.js: session expired (401) and server not reachable. */
 .notice {
   background: var(--firing-bg);
   color: var(--danger);
@@ -192,6 +192,7 @@ h2 { font-size: 15px; margin: 24px 0 8px; }
   text-align: center;
 }
 .notice[hidden] { display: none; }
+.notice-warn { background: var(--awaiting-bg); color: var(--awaiting); }
 .notice a { color: inherit; font-weight: 600; }
 
 /* ---------- Stats ---------- */

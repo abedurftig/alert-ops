@@ -32,6 +32,11 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -92,10 +97,26 @@ public class SecurityConfig {
 			.oauth2Login(Customizer.withDefaults())
 			.logout(l -> l.logoutSuccessHandler(keycloakLogout(properties.oidc().endSessionUri())))
 			// HTMX requests cannot follow a redirect to the Keycloak login page; answer
-			// 401 and let the page reload itself.
+			// 401 and let the page show a "session expired" notice.
 			.exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-					new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new RequestHeaderRequestMatcher("HX-Request")));
+					new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new RequestHeaderRequestMatcher("HX-Request")))
+			.requestCache(cache -> cache.requestCache(pageRequestCache()));
 		return http.build();
+	}
+
+	/**
+	 * Remembers only page loads for the redirect after login. A saved HTMX request would be
+	 * replayed on {@code /?continue} including its {@code HX-Request} header, so the next page
+	 * load got the empty 401 meant for HTMX (which Safari saves as an "Unknown" download) or,
+	 * once logged in, only a page fragment.
+	 */
+	private static RequestCache pageRequestCache() {
+		HttpSessionRequestCache cache = new HttpSessionRequestCache();
+		cache.setRequestMatcher(new AndRequestMatcher(
+				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/**"),
+				new NegatedRequestMatcher(new RequestHeaderRequestMatcher("HX-Request")),
+				new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/favicon.*"))));
+		return cache;
 	}
 
 	/**
