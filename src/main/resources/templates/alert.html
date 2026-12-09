@@ -95,6 +95,11 @@
     </ol>
   </section>
 
+  <section class="card" th:if="${!deliveries.isEmpty()}">
+    <h2>Notifications</h2>
+    <div th:replace="~{notifications :: deliveries(${deliveries}, false)}"></div>
+  </section>
+
   <section class="card" th:if="${history.size() > 1}">
     <h2>Other episodes of this alert</h2>
     <table>

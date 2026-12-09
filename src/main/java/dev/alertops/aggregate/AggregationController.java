@@ -98,7 +98,8 @@ class AggregationController {
 			.map(AlertOccurrence::id)
 			.collect(Collectors.toSet());
 		model.addAttribute("silencedIds", silencedIds);
-		model.addAttribute("silenceUrl", silenceUrl(query, labelValues));
+		model.addAttribute("silenceUrl", formUrl("/silences/new", query, labelValues));
+		model.addAttribute("notifyUrl", formUrl("/notifications/new", query, labelValues));
 		return "aggregation-group";
 	}
 
@@ -120,9 +121,9 @@ class AggregationController {
 		return "redirect:" + AggregationService.drillUrl(query, key);
 	}
 
-	/** The form for a new silence, pre-filled with the group's label values, returning to the group. */
-	private static String silenceUrl(AggregationQuery query, Map<String, String> labelValues) {
-		StringBuilder url = new StringBuilder("/silences/new?back=");
+	/** A form (new silence or notification) pre-filled with the group's label values, returning to the group. */
+	private static String formUrl(String path, AggregationQuery query, Map<String, String> labelValues) {
+		StringBuilder url = new StringBuilder(path).append("?back=");
 		List<String> key = query.groupBy().stream().map(l -> labelValues.getOrDefault(l, "")).toList();
 		url.append(encode(AggregationService.drillUrl(query, key)));
 		labelValues.forEach((label, value) -> url.append('&')

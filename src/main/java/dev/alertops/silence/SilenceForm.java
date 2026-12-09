@@ -4,11 +4,11 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import dev.alertops.rule.MatchOp;
 import dev.alertops.rule.Matcher;
 import dev.alertops.rule.RuleForm.MatcherRow;
+import dev.alertops.support.Durations;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -25,8 +25,6 @@ public class SilenceForm {
 			"30d");
 
 	public static final String DEFAULT_DURATION = "2h";
-
-	private static final Pattern DURATION = Pattern.compile("(\\d{1,4})([mhd])");
 
 	private Long id;
 
@@ -87,19 +85,7 @@ public class SilenceForm {
 	}
 
 	static Duration parseDuration(String value) {
-		if (value == null) {
-			return null;
-		}
-		java.util.regex.Matcher m = DURATION.matcher(value.strip());
-		if (!m.matches()) {
-			return null;
-		}
-		long amount = Long.parseLong(m.group(1));
-		return switch (m.group(2)) {
-			case "m" -> Duration.ofMinutes(amount);
-			case "h" -> Duration.ofHours(amount);
-			default -> Duration.ofDays(amount);
-		};
+		return Durations.parse(value);
 	}
 
 	public Long getId() {

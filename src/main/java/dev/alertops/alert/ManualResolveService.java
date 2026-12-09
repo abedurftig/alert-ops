@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 
+import dev.alertops.notify.NotificationPlanner;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +17,13 @@ public class ManualResolveService {
 
 	private final AlertRepository repository;
 
+	private final NotificationPlanner notifications;
+
 	private final Clock clock;
 
-	public ManualResolveService(AlertRepository repository, Clock clock) {
+	public ManualResolveService(AlertRepository repository, NotificationPlanner notifications, Clock clock) {
 		this.repository = repository;
+		this.notifications = notifications;
 		this.clock = clock;
 	}
 
@@ -33,6 +38,8 @@ public class ManualResolveService {
 		boolean resolved = this.repository.resolveManually(occurrenceId, user, normalized, now);
 		if (resolved) {
 			this.repository.insertEvent(occurrenceId, null, now, AlertEvent.Type.MANUAL_RESOLVE, user, normalized);
+			this.repository.findById(occurrenceId)
+				.ifPresent(o -> this.notifications.resolvedManually(occurrenceId, o.labels(), now));
 		}
 		return resolved;
 	}

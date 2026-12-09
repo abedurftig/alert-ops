@@ -15,6 +15,7 @@
   <div class="group-labels">
     <span th:replace="~{fragments :: labels(${labelValues})}"></span>
     <a th:if="${currentUser.operator()}" class="btn small" th:href="@{${silenceUrl}}">Silence…</a>
+    <a th:if="${currentUser.operator()}" class="btn small" th:href="@{${notifyUrl}}">Notify…</a>
   </div>
   <div class="card silenced-card" th:if="${!groupSilences.isEmpty()}">
     <strong>This group is silenced</strong>

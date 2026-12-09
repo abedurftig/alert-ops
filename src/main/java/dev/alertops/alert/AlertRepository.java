@@ -47,8 +47,8 @@ public class AlertRepository {
 	 * bumps the event counters; the state of an existing occurrence is never
 	 * changed (e.g. an operator may already have resolved it).
 	 */
-	public long upsertFiring(OccurrenceUpsert u) {
-		return this.jdbc.sql("""
+	public UpsertResult upsertFiring(OccurrenceUpsert u) {
+		return upsert(u, params(u), """
 				insert into alert_occurrence (fingerprint, alertname, labels, annotations, generator_url, starts_at,
 				                              first_received_at, last_received_at, event_count, state, rule_id, sticky)
 				values (:fingerprint, :alertname, cast(:labels as jsonb), cast(:annotations as jsonb), :generatorUrl,
@@ -61,8 +61,8 @@ public class AlertRepository {
 				       event_count     = alert_occurrence.event_count + 1,
 				       rule_id          = excluded.rule_id,
 				       sticky           = excluded.sticky
-				returning id
-				""").params(params(u)).query(Long.class).single();
+				returning id, state
+				""");
 	}
 
 	/**
@@ -70,12 +70,12 @@ public class AlertRepository {
 	 * to {@code AWAITING_MANUAL_RESOLVE} when the matching rule is sticky. If the firing
 	 * event was never seen, the occurrence is created directly in that state.
 	 */
-	public long upsertResolved(OccurrenceUpsert u) {
+	public UpsertResult upsertResolved(OccurrenceUpsert u) {
 		AlertState target = u.rule().sticky() ? AlertState.AWAITING_MANUAL_RESOLVE : AlertState.RESOLVED;
 		Map<String, Object> params = params(u);
 		params.put("state", target.name());
 		params.put("endsAt", Sql.ts((u.endsAt() != null) ? u.endsAt() : u.receivedAt()));
-		return this.jdbc.sql("""
+		return upsert(u, params, """
 				insert into alert_occurrence (fingerprint, alertname, labels, annotations, generator_url, starts_at,
 				                              ends_at, first_received_at, last_received_at, event_count, state,
 				                              rule_id, sticky, resolved_upstream_at)
@@ -92,8 +92,46 @@ public class AlertRepository {
 				                                       excluded.resolved_upstream_at),
 				       state = case when alert_occurrence.state = 'FIRING' then excluded.state
 				                    else alert_occurrence.state end
-				returning id
-				""").params(params).query(Long.class).single();
+				returning id, state
+				""");
+	}
+
+	/**
+	 * Runs an insert-or-update of {@code alert_occurrence} returning {@code id, state} and
+	 * reports the state before it, so callers can tell a new occurrence and a state change
+	 * from a repeated event. The existing row is locked first (waiting for concurrent
+	 * webhook calls), so its latest committed state is seen. Two concurrent calls for a new
+	 * occurrence may both report it as created.
+	 */
+	private UpsertResult upsert(OccurrenceUpsert u, Map<String, Object> params, String upsertSql) {
+		AlertState previous = this.jdbc
+			.sql("select state from alert_occurrence where fingerprint = :fingerprint and starts_at = :startsAt"
+					+ " for update")
+			.params(params)
+			.query((rs, i) -> AlertState.valueOf(rs.getString("state")))
+			.optional()
+			.orElse(null);
+		return this.jdbc.sql(upsertSql)
+			.params(params)
+			.query((rs, i) -> new UpsertResult(rs.getLong("id"), previous, AlertState.valueOf(rs.getString("state"))))
+			.single();
+	}
+
+	/**
+	 * Outcome of merging an input event into an occurrence.
+	 *
+	 * @param previous the state before, or {@code null} if the occurrence was created
+	 */
+	public record UpsertResult(long id, AlertState previous, AlertState state) {
+
+		public boolean created() {
+			return this.previous == null;
+		}
+
+		public boolean changed() {
+			return this.previous != this.state;
+		}
+
 	}
 
 	public void insertEvent(long occurrenceId, Long inputEventId, Instant at, AlertEvent.Type type, String actor,

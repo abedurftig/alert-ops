@@ -5,12 +5,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.alert.LabelFilter;
 import dev.alertops.config.AlertOpsProperties;
-import dev.alertops.rule.MatchOp;
 import dev.alertops.rule.Matcher;
 import dev.alertops.rule.MatcherValidation;
 import org.slf4j.Logger;
@@ -117,7 +114,7 @@ public class SilenceService {
 					"A silence may last at most " + this.properties.maxDuration().toDays() + " days");
 		}
 		if (!errors.hasErrors() && !isWithin(scope, form.toMatchers())) {
-			errors.reject("scope", scopeMessage(scope));
+			errors.reject("scope", scope.confinementHint());
 		}
 	}
 
@@ -187,32 +184,9 @@ public class SilenceService {
 		return expired;
 	}
 
-	/**
-	 * Whether the matchers confine a silence to the access scope: for each restricted
-	 * dimension (cluster, namespace) there is an {@code =} matcher with an allowed value.
-	 */
+	/** Whether the matchers confine a silence to the access scope, see {@link AccessScope#confines}. */
 	public static boolean isWithin(AccessScope scope, List<Matcher> matchers) {
-		return pinned(scope.clusters(), LabelFilter.CLUSTER, matchers)
-				&& pinned(scope.namespaces(), LabelFilter.NAMESPACE, matchers);
-	}
-
-	private static boolean pinned(Set<String> allowed, String label, List<Matcher> matchers) {
-		return allowed.isEmpty() || matchers.stream()
-			.anyMatch(m -> m.op() == MatchOp.EQUAL && m.label().equals(label) && allowed.contains(m.value()));
-	}
-
-	private static String scopeMessage(AccessScope scope) {
-		StringBuilder message = new StringBuilder("Your access is restricted, so the silence needs ");
-		if (!scope.clusters().isEmpty()) {
-			message.append("a cluster=\"…\" matcher with one of: ").append(String.join(", ", scope.clusters()));
-		}
-		if (!scope.clusters().isEmpty() && !scope.namespaces().isEmpty()) {
-			message.append(" and ");
-		}
-		if (!scope.namespaces().isEmpty()) {
-			message.append("a namespace=\"…\" matcher with one of: ").append(String.join(", ", scope.namespaces()));
-		}
-		return message.toString();
+		return scope.confines(matchers);
 	}
 
 	/**

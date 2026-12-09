@@ -52,6 +52,14 @@ alertops:
     max-duration: 30d
     # How long expired silences stay listed on the silences page.
     expired-shown-for: 7d
+  notifications:
+    # Deliveries are sent right after they are queued; this poll catches retries and leftovers.
+    poll-interval: 15s
+    repeat-check-interval: 30s
+    max-attempts: 5
+    # Public URL of the UI, used for links in notification messages.
+    base-url: ${ALERTOPS_BASE_URL:}
+    delivery-retention: 30d
   ui:
     zone: ${ALERTOPS_UI_ZONE:}
 

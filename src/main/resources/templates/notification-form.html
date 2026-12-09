@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Notification · alert-ops</title></head>
+<body>
+<main class="container">
+  <p class="crumbs">
+    <a th:if="${back != null}" th:href="@{${back}}">← Back</a>
+    <a th:if="${back == null}" th:href="@{/notifications}">← Notifications</a>
+  </p>
+  <div class="page-head">
+    <h1 th:text="${notification.isNew()} ? 'New notification' : |Edit notification: ${notification.name}|">New notification</h1>
+  </div>
+
+  <section class="card editor">
+    <form th:object="${notification}" method="post"
+          th:action="${notification.isNew()} ? @{/notifications} : @{/notifications/{id}(id=${notification.id})}">
+      <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
+      <div class="errors" th:if="${#fields.hasErrors('matchers*') or #fields.hasGlobalErrors()}">
+        <p th:each="e : ${#fields.errors('matchers*')}" th:text="${e}"></p>
+        <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+      </div>
+
+      <div class="form-grid">
+        <label class="span-2">Name
+          <input type="text" th:field="*{name}" required maxlength="200" th:errorclass="invalid">
+          <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </label>
+        <div class="checks">
+          <label class="check" title="A disabled notification sends nothing (muted)">
+            <input type="checkbox" th:field="*{enabled}"> Enabled</label>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Matchers <span class="muted small">(all must match; missing labels count as empty; regexes are anchored)</span></legend>
+        <div id="matchers">
+          <th:block th:each="r, stat : *{matchers}" th:if="${r != null and r.label != null}"
+                    th:with="index=${stat.index}, row=${r}">
+            <div th:replace="~{rules :: matcher-row}"></div>
+          </th:block>
+        </div>
+        <button type="button" class="btn small" th:hx-get="@{/notifications/matcher-row}" hx-target="#matchers"
+                hx-swap="beforeend" hx-vals="js:{index: nextMatcherIndex()}">+ Add matcher</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Send to <span class="muted small">(at least one)</span></legend>
+        <div class="form-grid">
+          <label class="span-3">Email recipients
+            <input type="text" th:field="*{emailTo}" maxlength="2000" th:errorclass="invalid"
+                   placeholder="oncall@example.com, team@example.com">
+            <span class="field-error" th:if="${#fields.hasErrors('emailTo')}" th:errors="*{emailTo}"></span>
+          </label>
+          <label class="span-3">Teams channel
+            <input type="text" th:field="*{teamsChannel}" maxlength="2000" th:errorclass="invalid"
+                   placeholder="Channel name or Workflows webhook URL">
+            <span class="field-error" th:if="${#fields.hasErrors('teamsChannel')}" th:errors="*{teamsChannel}"></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>When</legend>
+        <div class="form-grid">
+          <label>Repeat while open
+            <input type="text" th:field="*{repeatInterval}" th:errorclass="invalid" placeholder="never (e.g. 4h)">
+            <span class="field-error" th:if="${#fields.hasErrors('repeatInterval')}" th:errors="*{repeatInterval}"></span>
+          </label>
+          <div class="checks span-2">
+            <label class="check" title="Sent when the alert is resolved (sticky alerts: when an operator resolves them)">
+              <input type="checkbox" th:field="*{notifyResolved}"> Notify when resolved</label>
+          </div>
+          <label>Flapping: at least
+            <input type="number" th:field="*{flapCount}" min="2" th:errorclass="invalid" placeholder="e.g. 5">
+            <span class="field-error" th:if="${#fields.hasErrors('flapCount')}" th:errors="*{flapCount}"></span>
+          </label>
+          <label>firings within
+            <input type="text" th:field="*{flapWindow}" th:errorclass="invalid" placeholder="e.g. 2h">
+            <span class="field-error" th:if="${#fields.hasErrors('flapWindow')}" th:errors="*{flapWindow}"></span>
+          </label>
+          <p class="muted small flap-help">With a flapping threshold, individual firings are not notified: one message is
+            sent when an aggregation group (rule and its group-by labels) reaches the threshold, at most once per window.
+            Repeat and resolved do not apply then.</p>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary"
+                th:text="${notification.isNew()} ? 'Create notification' : 'Save changes'">Create notification</button>
+        <a class="btn ghost" th:href="@{${back != null ? back : '/notifications'}}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>
