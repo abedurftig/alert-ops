@@ -11,6 +11,16 @@
     <span th:if="${alert.sticky()}" class="badge sticky">sticky</span>
   </div>
   <div th:replace="~{fragments :: flash}"></div>
+  <div class="card silenced-card" th:if="${!silences.isEmpty()}">
+    <strong>This alert is silenced</strong>
+    <ul class="plain">
+      <li th:each="s : ${silences}">
+        <a th:href="@{/silences} + '#silence-' + ${s.id()}" th:text="|#${s.id()}|">#1</a>
+        <span th:replace="~{fragments :: matchers(${s.matchers()})}"></span>
+        <span class="muted small" th:text="|ends ${@fmt.ago(s.endsAt())} · ${s.createdBy()}: ${s.comment()}|"></span>
+      </li>
+    </ul>
+  </div>
   <p class="lead" th:if="${!#strings.isEmpty(alert.summary())}" th:text="${alert.summary()}">Summary</p>
 
   <section class="card resolve-card" th:if="${alert.isManuallyResolvable() and currentUser.operator()}">

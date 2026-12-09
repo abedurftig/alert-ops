@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Silences · alert-ops</title></head>
+<body>
+<main class="container">
+  <div class="page-head">
+    <h1>Silences</h1>
+    <div class="actions" th:if="${currentUser.operator()}">
+      <a class="btn primary" th:href="@{/silences/new}">New silence</a>
+    </div>
+  </div>
+  <p class="muted">An alert is silenced while an active silence's matchers all match its labels. An aggregation group is
+    silenced when the silence's matchers all match the group's label values; group labels the silence does not mention
+    are ignored. Silenced alerts are still recorded and shown.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <h2>Active</h2>
+  <th:block th:with="list=${overview.current()}, current=true">
+    <div th:replace="~{silences :: table}"></div>
+  </th:block>
+  <p class="empty" th:if="${overview.current().isEmpty()}">No active silences.</p>
+
+  <h2 th:text="|Ended in the last ${@fmt.human(overview.endedWithin())}|">Ended in the last 7d</h2>
+  <th:block th:with="list=${overview.ended()}, current=false">
+    <div th:replace="~{silences :: table}"></div>
+  </th:block>
+  <p class="empty" th:if="${overview.ended().isEmpty()}">No recently ended silences.</p>
+</main>
+
+<!-- ===== Fragments ===== -->
+
+<div th:fragment="table" class="table-wrap" th:if="${!list.isEmpty()}">
+  <table>
+    <thead>
+    <tr>
+      <th class="num">#</th><th>Matchers</th><th th:text="${current} ? 'Ends' : 'Ended'">Ends</th><th>Started</th>
+      <th>Created by</th><th>Comment</th><th th:if="${current and currentUser.operator()}"></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="s : ${list}" th:id="|silence-${s.id()}|">
+      <td class="num" th:text="${s.id()}">1</td>
+      <td><span th:replace="~{fragments :: matchers(${s.matchers()})}"></span></td>
+      <td th:title="${@fmt.ts(s.endsAt())}">
+        <span th:text="${@fmt.ago(s.endsAt())}">in 2h</span>
+        <div class="muted small" th:if="${s.wasExpiredManually()}" th:text="|expired by ${s.expiredBy()}|"></div>
+        <div class="muted small" th:if="${s.isPending(overview.now())}">not started yet</div>
+        <div class="muted small" th:if="${s.wasEdited()}" th:title="${@fmt.ts(s.updatedAt())}"
+             th:text="|edited by ${s.updatedBy()}|"></div>
+      </td>
+      <td th:title="${@fmt.ts(s.startsAt())}" th:text="${@fmt.shortTs(s.startsAt())}">Dec 8, 10:00</td>
+      <td th:text="${s.createdBy()}">operator</td>
+      <td class="clamp" th:text="${s.comment()}">comment</td>
+      <td th:if="${current and currentUser.operator()}">
+        <form class="row-actions" method="post" th:action="@{/silences/{id}/expire(id=${s.id()})}">
+          <a class="btn small" th:href="@{/silences/{id}/edit(id=${s.id()})}">Edit</a>
+          <button type="submit" class="btn small"
+                  onclick="return confirm('Expire this silence now? Matching alerts will no longer be silenced.')">Expire</button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 import dev.alertops.alert.AccessScope;
@@ -73,34 +72,7 @@ public class RuleService {
 			.filter(l -> !Labels.isValidName(l))
 			.findFirst()
 			.ifPresent(l -> errors.rejectValue("groupBy", "invalid", "Invalid label name: " + l));
-		List<RuleForm.MatcherRow> rows = form.getMatchers();
-		for (int i = 0; i < rows.size(); i++) {
-			RuleForm.MatcherRow row = rows.get(i);
-			if (row == null || row.getLabel() == null || row.getLabel().isBlank()) {
-				continue;
-			}
-			String field = "matchers[" + i + "]";
-			String prefix = "Matcher on '" + row.getLabel().trim() + "': ";
-			if (!Labels.isValidName(row.getLabel().trim())) {
-				errors.rejectValue(field + ".label", "invalid", prefix + "invalid label name");
-			}
-			MatchOp op;
-			try {
-				op = MatchOp.fromSymbol(row.getOp());
-			}
-			catch (IllegalArgumentException ex) {
-				errors.rejectValue(field + ".op", "invalid", prefix + "invalid operator");
-				continue;
-			}
-			if (op.isRegex()) {
-				try {
-					new Matcher(row.getLabel(), op, row.getValue()).compile();
-				}
-				catch (PatternSyntaxException ex) {
-					errors.rejectValue(field + ".value", "invalid", prefix + "invalid regex (" + ex.getDescription() + ")");
-				}
-			}
-		}
+		MatcherValidation.validate(form.getMatchers(), errors);
 	}
 
 	@Transactional

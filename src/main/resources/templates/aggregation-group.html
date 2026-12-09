@@ -12,7 +12,20 @@
   </div>
   <div th:replace="~{fragments :: flash}"></div>
 
-  <p><span th:replace="~{fragments :: labels(${labelValues})}"></span></p>
+  <div class="group-labels">
+    <span th:replace="~{fragments :: labels(${labelValues})}"></span>
+    <a th:if="${currentUser.operator()}" class="btn small" th:href="@{${silenceUrl}}">Silence…</a>
+  </div>
+  <div class="card silenced-card" th:if="${!groupSilences.isEmpty()}">
+    <strong>This group is silenced</strong>
+    <ul class="plain">
+      <li th:each="s : ${groupSilences}">
+        <a th:href="@{/silences} + '#silence-' + ${s.id()}" th:text="|#${s.id()}|">#1</a>
+        <span th:replace="~{fragments :: matchers(${s.matchers()})}"></span>
+        <span class="muted small" th:text="|ends ${@fmt.ago(s.endsAt())} · ${s.createdBy()}: ${s.comment()}|"></span>
+      </li>
+    </ul>
+  </div>
   <p th:replace="~{fragments :: activeFilter}"></p>
 
   <div class="stats">
@@ -52,7 +65,10 @@
         <td><a th:href="@{/alerts/{id}(id=${a.id()})}" th:text="${@fmt.ts(a.startsAt())}">start</a></td>
         <td th:text="${@fmt.ts(a.endsAt())}">end</td>
         <td th:text="${@fmt.duration(a.startsAt(), a.endsAt())}">5m</td>
-        <td><span th:replace="~{fragments :: state(${a.state()})}"></span></td>
+        <td>
+          <span th:replace="~{fragments :: state(${a.state()})}"></span>
+          <th:block th:if="${silencedIds.contains(a.id())}"><span th:replace="~{fragments :: silencedIcon('Silenced')}"></span></th:block>
+        </td>
         <td class="num" th:text="${a.eventCount()}">1</td>
         <td th:with="shown=${@fmt.summaryLabels(a.labels())}"><span th:replace="~{fragments :: labels(${shown})}"></span></td>
       </tr>

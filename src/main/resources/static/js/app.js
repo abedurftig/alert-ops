@@ -78,6 +78,45 @@
     link.href = target.toString();
   });
 
+  // Tooltips for [data-tooltip].float-tip: one fixed-position element on <body>, so tables in
+  // scrolling wrappers (overflow: auto) cannot clip it or grow scrollbars.
+  const tip = document.createElement('div');
+  tip.className = 'float-tooltip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let tipTimer;
+  const showTip = (el) => {
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => {
+      tip.textContent = el.dataset.tooltip;
+      tip.hidden = false;
+      const r = el.getBoundingClientRect();
+      const margin = 8;
+      let left = Math.min(r.left, window.innerWidth - tip.offsetWidth - margin);
+      let top = r.bottom + 6;
+      if (top + tip.offsetHeight > window.innerHeight - margin) {
+        top = r.top - tip.offsetHeight - 6;
+      }
+      tip.style.left = Math.max(margin, left) + 'px';
+      tip.style.top = Math.max(margin, top) + 'px';
+    }, 200);
+  };
+  const hideTip = () => {
+    clearTimeout(tipTimer);
+    tip.hidden = true;
+  };
+  ['mouseover', 'focusin'].forEach((type) => document.body.addEventListener(type, (event) => {
+    const el = event.target.closest && event.target.closest('.float-tip[data-tooltip]');
+    if (el) showTip(el);
+  }));
+  ['mouseout', 'focusout'].forEach((type) => document.body.addEventListener(type, (event) => {
+    const el = event.target.closest && event.target.closest('.float-tip[data-tooltip]');
+    if (el && !(event.relatedTarget && el.contains(event.relatedTarget))) hideTip();
+  }));
+  window.addEventListener('scroll', hideTip, { passive: true, capture: true });
+  document.body.addEventListener('htmx:before:swap', hideTip);
+
   // Whole table rows in the aggregation view link to the group detail.
   document.body.addEventListener('click', (event) => {
     const row = event.target.closest('tr[data-href]');

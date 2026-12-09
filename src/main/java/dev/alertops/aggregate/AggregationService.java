@@ -13,6 +13,8 @@ import java.util.Map;
 
 import dev.alertops.alert.AlertOccurrence;
 import dev.alertops.alert.AlertRepository;
+import dev.alertops.silence.Silence;
+import dev.alertops.silence.SilenceService;
 import dev.alertops.support.Sql;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,11 +35,14 @@ public class AggregationService {
 
 	private final AlertRepository alerts;
 
+	private final SilenceService silences;
+
 	private final Clock clock;
 
-	public AggregationService(JdbcClient jdbc, AlertRepository alerts, Clock clock) {
+	public AggregationService(JdbcClient jdbc, AlertRepository alerts, SilenceService silences, Clock clock) {
 		this.jdbc = jdbc;
 		this.alerts = alerts;
+		this.silences = silences;
 		this.clock = clock;
 	}
 
@@ -94,9 +99,11 @@ public class AggregationService {
 			})
 			.list();
 
+		// Silences are evaluated now, independent of the window: is the group muted at the moment?
+		List<Silence.Compiled> activeSilences = this.silences.active();
 		List<AggregationGroup> result = groups.values()
 			.stream()
-			.map(b -> b.build(query, from, bucket, drillUrl(query, b.key())))
+			.map(b -> b.build(query, from, bucket, drillUrl(query, b.key()), activeSilences))
 			.toList();
 		long totalFires = result.stream().mapToLong(AggregationGroup::fireCount).sum();
 		return new AggregationResult(query, from, to, result, totalFires, groups.size() >= MAX_GROUPS);
