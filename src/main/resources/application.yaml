@@ -47,6 +47,11 @@ alertops:
   rules:
     # When a rule is created/changed, occurrences that started within this window are re-assigned.
     reapply-window: 30d
+  silences:
+    # The longest a silence may last; there are no silences without an end.
+    max-duration: 30d
+    # How long expired silences stay listed on the silences page.
+    expired-shown-for: 7d
   ui:
     zone: ${ALERTOPS_UI_ZONE:}
 

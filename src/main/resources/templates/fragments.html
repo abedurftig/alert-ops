@@ -45,6 +45,15 @@
   <span class="chips"><span class="chip" th:each="m : ${filter.allMatchers()}" th:text="${m}">k="v"</span></span>
 </p>
 
+<!-- Muted-bell icon with a hover/focus tooltip naming the silences. -->
+<span th:fragment="silencedIcon(text)" class="silenced float-tip" tabindex="0" role="img"
+      th:attr="data-tooltip=${text},aria-label=${text}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a6 6 0 0 0-6 6v3.6l-1.7 3.4A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22Z"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+
+<!-- Matchers of a silence as chips, e.g. alertname="X" namespace=~"a|b". -->
+<span th:fragment="matchers(matchers)" class="chips">
+  <span class="chip" th:each="m : ${matchers}" th:text="${m}">k="v"</span>
+</span>
+
 <div th:fragment="flash" th:if="${flash != null}" class="flash" th:text="${flash}">Done.</div>
 
 </body>

@@ -1,8 +1,12 @@
 package dev.alertops.aggregate;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertOccurrence;
@@ -11,6 +15,8 @@ import dev.alertops.alert.ManualResolveService;
 import dev.alertops.rule.HandlingRule;
 import dev.alertops.rule.RuleMatch;
 import dev.alertops.rule.RuleService;
+import dev.alertops.silence.Silence;
+import dev.alertops.silence.SilenceService;
 import dev.alertops.support.Labels;
 import dev.alertops.web.FilterOptions;
 import dev.alertops.web.Htmx;
@@ -40,12 +46,15 @@ class AggregationController {
 
 	private final FilterOptions filterOptions;
 
+	private final SilenceService silences;
+
 	AggregationController(AggregationService aggregations, RuleService rules, ManualResolveService resolveService,
-			FilterOptions filterOptions) {
+			FilterOptions filterOptions, SilenceService silences) {
 		this.aggregations = aggregations;
 		this.rules = rules;
 		this.resolveService = resolveService;
 		this.filterOptions = filterOptions;
+		this.silences = silences;
 	}
 
 	@GetMapping("/aggregations")
@@ -82,6 +91,14 @@ class AggregationController {
 		model.addAttribute("labelValues", labelValues);
 		model.addAttribute("occurrences", occurrences);
 		model.addAttribute("resolvable", occurrences.stream().filter(AlertOccurrence::isManuallyResolvable).count());
+		List<Silence.Compiled> active = this.silences.active();
+		model.addAttribute("groupSilences", SilenceService.matchingGroup(active, labelValues));
+		Set<Long> silencedIds = occurrences.stream()
+			.filter(o -> o.state().isOpen() && !SilenceService.matchingAlert(active, o.labels()).isEmpty())
+			.map(AlertOccurrence::id)
+			.collect(Collectors.toSet());
+		model.addAttribute("silencedIds", silencedIds);
+		model.addAttribute("silenceUrl", silenceUrl(query, labelValues));
 		return "aggregation-group";
 	}
 
@@ -101,6 +118,22 @@ class AggregationController {
 		redirect.addFlashAttribute("flash", resolved + " alert(s) resolved.");
 		List<String> key = query.groupBy().stream().map(l -> labelValues.getOrDefault(l, "")).toList();
 		return "redirect:" + AggregationService.drillUrl(query, key);
+	}
+
+	/** The form for a new silence, pre-filled with the group's label values, returning to the group. */
+	private static String silenceUrl(AggregationQuery query, Map<String, String> labelValues) {
+		StringBuilder url = new StringBuilder("/silences/new?back=");
+		List<String> key = query.groupBy().stream().map(l -> labelValues.getOrDefault(l, "")).toList();
+		url.append(encode(AggregationService.drillUrl(query, key)));
+		labelValues.forEach((label, value) -> url.append('&')
+			.append(encode(LABEL_PARAM_PREFIX + label))
+			.append('=')
+			.append(encode(value)));
+		return url.toString();
+	}
+
+	private static String encode(String value) {
+		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
 	private AggregationQuery query(String rule, String window, String groupBy, Map<String, String> params,

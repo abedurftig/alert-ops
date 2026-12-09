@@ -326,6 +326,7 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 .btn.ghost { border-color: transparent; background: transparent; }
 .btn.small { padding: 2px 10px; min-height: 28px; font-size: 13px; }
 .btn.icon { padding: 0 10px; font-size: 18px; line-height: 1; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
 
 .toolbar {
@@ -409,6 +410,39 @@ pre.json {
   color: var(--text);
 }
 .load-more td { text-align: center; }
+
+/* ---------- Silences ---------- */
+.silenced {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+  color: var(--muted);
+  cursor: help;
+}
+/* Tooltip for .float-tip elements, positioned by app.js (fixed, on <body>). */
+.float-tooltip {
+  position: fixed;
+  z-index: 50;
+  max-width: min(560px, calc(100vw - 16px));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, .15);
+  pointer-events: none;
+}
+.float-tooltip[hidden] { display: none; }
+.silenced-card { border-color: var(--muted); }
+.group-labels { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.row-actions { display: flex; gap: 6px; margin: 0; }
+ul.plain { list-style: none; padding: 0; margin: 6px 0 0; }
+ul.plain li { margin: 4px 0; }
 
 @media (max-width: 760px) {
   .topbar { gap: 12px; padding: 0 12px; }

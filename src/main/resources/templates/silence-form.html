@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Silence · alert-ops</title></head>
+<body>
+<main class="container">
+  <p class="crumbs">
+    <a th:if="${back != null}" th:href="@{${back}}">← Back</a>
+    <a th:if="${back == null}" th:href="@{/silences}">← Silences</a>
+  </p>
+  <div class="page-head">
+    <h1 th:text="${silence.isNew()} ? 'New silence' : |Edit silence #${silence.id}|">New silence</h1>
+  </div>
+  <p class="muted" th:if="${editing != null}">
+    Created by <span th:text="${editing.createdBy()}"></span> <span th:text="${@fmt.ago(editing.startsAt())}"></span>,
+    ends <span th:text="${@fmt.ago(editing.endsAt())}" th:title="${@fmt.ts(editing.endsAt())}"></span>.
+    <th:block th:if="${editing.wasEdited()}">Last edited by <span th:text="${editing.updatedBy()}"></span>
+      <span th:text="${@fmt.ago(editing.updatedAt())}"></span>.</th:block>
+  </p>
+  <p class="muted">Alerts whose labels match <em>all</em> matchers are silenced until the silence ends. To silence
+    an aggregation group, keep a matcher for each of its labels (or fewer to silence more groups).</p>
+
+  <section class="card editor">
+    <form th:object="${silence}" method="post"
+          th:action="${silence.isNew()} ? @{/silences} : @{/silences/{id}(id=${silence.id})}">
+      <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
+      <div class="errors" th:if="${#fields.hasErrors('matchers*') or #fields.hasGlobalErrors()}">
+        <p th:each="e : ${#fields.errors('matchers*')}" th:text="${e}"></p>
+        <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+      </div>
+
+      <fieldset>
+        <legend>Matchers <span class="muted small">(all must match; missing labels count as empty; regexes are anchored)</span></legend>
+        <div id="matchers">
+          <th:block th:each="r, stat : *{matchers}" th:if="${r != null and r.label != null}"
+                    th:with="index=${stat.index}, row=${r}">
+            <div th:replace="~{rules :: matcher-row}"></div>
+          </th:block>
+        </div>
+        <button type="button" class="btn small" th:hx-get="@{/silences/matcher-row}" hx-target="#matchers"
+                hx-swap="beforeend" hx-vals="js:{index: nextMatcherIndex()}">+ Add matcher</button>
+      </fieldset>
+
+      <div class="form-grid">
+        <label><span th:text="${silence.isNew()} ? 'Duration' : 'New duration from now'">Duration</span>
+          <input type="text" th:field="*{duration}" list="durations" th:required="${silence.isNew()}"
+                 th:errorclass="invalid" th:placeholder="${silence.isNew()} ? '2h' : 'keep current end'">
+          <datalist id="durations">
+            <option th:each="d : ${durations}" th:value="${d}"></option>
+          </datalist>
+          <span class="muted small" th:if="${silence.isNew()}" th:text="|e.g. 90m, 4h, 2d (at most ${maxDays}d)|"></span>
+          <span class="muted small" th:unless="${silence.isNew()}"
+                th:text="|Leave empty to keep the current end, or e.g. 4h to end 4h from now (at most ${maxDays}d)|"></span>
+          <span class="field-error" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}"></span>
+        </label>
+        <label class="span-2">Comment
+          <input type="text" th:field="*{comment}" required maxlength="2000" th:errorclass="invalid"
+                 placeholder="Why is it safe to silence these alerts?">
+          <span class="field-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary" th:text="${silence.isNew()} ? 'Create silence' : 'Save changes'">Create silence</button>
+        <a class="btn ghost" th:href="@{${back != null ? back : '/silences'}}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

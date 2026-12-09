@@ -64,6 +64,7 @@
         <tr th:each="g : ${result.groups()}" class="clickable" th:attr="data-href=@{${g.drillUrl()}}">
           <td th:each="e, s : ${g.labels()}">
             <a th:if="${s.first}" th:href="@{${g.drillUrl()}}" th:text="${@fmt.orDash(e.value)}">value</a>
+            <th:block th:if="${s.first and g.isSilenced()}"><span th:replace="~{fragments :: silencedIcon(${g.silencedText()})}"></span></th:block>
             <span th:unless="${s.first}" th:text="${@fmt.orDash(e.value)}">value</span>
           </td>
           <td class="num strong" th:text="${g.fireCount()}">0</td>

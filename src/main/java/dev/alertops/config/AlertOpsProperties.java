@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("alertops")
 public record AlertOpsProperties(Oidc oidc, @DefaultValue Retention retention, @DefaultValue Rules rules,
-		@DefaultValue Ui ui) {
+		@DefaultValue Silences silences, @DefaultValue Ui ui) {
 
 	public record Oidc(String realmUrl, String backchannelRealmUrl, String endSessionUri) {
 	}
@@ -18,6 +18,13 @@ public record AlertOpsProperties(Oidc oidc, @DefaultValue Retention retention, @
 	}
 
 	public record Rules(@DefaultValue("30d") Duration reapplyWindow) {
+	}
+
+	/**
+	 * @param maxDuration the longest a silence may last
+	 * @param expiredShownFor how long expired silences are listed on the silences page
+	 */
+	public record Silences(@DefaultValue("30d") Duration maxDuration, @DefaultValue("7d") Duration expiredShownFor) {
 	}
 
 	public record Ui(String zone) {
