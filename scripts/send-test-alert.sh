@@ -92,11 +92,18 @@ case "$mode" in
     done
     ;;
   sticky)
-    labels='{"alertname":"DiskFailure","cluster":"'"$cluster"'","instance":"node-1:9100","namespace":"checkout","severity":"critical"}'
+    labels='{"alertname":"DiskFailure","cluster":"'"$cluster"'","instance":"node-1:9100","namespace":"ccg-eai","severity":"critical"}'
     start=$(ts 900)
     echo "DiskFailure in $cluster fires and resolves (stays open if a sticky rule matches)"
     send firing   "disk-node-1-$cluster" "$start" "$ZERO"   "$labels" "SMART reports failing disk on node-1."
     send resolved "disk-node-1-$cluster" "$start" "$(ts 60)" "$labels" "SMART reports failing disk on node-1."
+    ;;
+  sticky-label)
+    labels='{"alertname":"ManualAlert","cluster":"'"$cluster"'","container":"cair-app-arb","namespace":"ccg-eai","severity":"critical","sticky":true}'
+    start=$(ts 900)
+    echo "ManualAlert in $cluster fires and resolves (stays open if a sticky rule matches)"
+    send firing   "manual-alert-1-$cluster" "$start" "$ZERO"   "$labels" "Please re-import data xyz."
+    send resolved "manual-alert-1-$cluster" "$start" "$(ts 60)" "$labels" "Please re-import data xyz."
     ;;
   firing)
     labels='{"alertname":"HighErrorRate","cluster":"'"$cluster"'","namespace":"checkout","container":"web","severity":"critical"}'
