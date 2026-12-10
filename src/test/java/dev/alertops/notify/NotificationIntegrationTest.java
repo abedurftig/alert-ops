@@ -2,10 +2,13 @@ package dev.alertops.notify;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import dev.alertops.IntegrationTest;
+import dev.alertops.alert.AccessScope;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -238,6 +241,29 @@ class NotificationIntegrationTest extends IntegrationTest {
 			.andExpect(status().isNotFound());
 		this.mvc.perform(post("/notifications/{id}/delete", global).with(scoped("operator")).with(csrf()))
 			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void recentDeliveriesAreTheLatestWithinTheScope() throws Exception {
+		Instant now = Instant.now();
+		send("firing", MINE, now.minusSeconds(60));
+		send("firing", OTHER, now.minusSeconds(60));
+		createNotification(notification("Global", "matchers[0].label", "alertname", "matchers[0].value", "DiskFull"));
+		long notification = notificationId("Global");
+		NotificationOutput output = new NotificationOutput(NotificationOutput.Type.TEAMS, "ops-alerts");
+		// Older deliveries for "mine", then more than a page of newer ones for "other".
+		for (int i = 0; i < 3; i++) {
+			this.deliveries.insert(notification, occurrenceId("mine"), DeliveryKind.REPEAT, 0, output, null, null, now);
+		}
+		for (int i = 0; i < 60; i++) {
+			this.deliveries.insert(notification, occurrenceId("other"), DeliveryKind.REPEAT, 0, output, null, null, now);
+		}
+
+		List<Delivery> all = this.deliveries.findRecent(AccessScope.UNRESTRICTED, 50);
+		assertThat(all).hasSize(50);
+		assertThat(all).extracting(Delivery::id).isSortedAccordingTo(Comparator.reverseOrder());
+		assertThat(this.deliveries.findRecent(new AccessScope(Set.of("test"), Set.of("mine")), 50)).hasSize(3)
+			.allSatisfy(d -> assertThat(d.labels()).containsEntry("namespace", "mine"));
 	}
 
 	@Test

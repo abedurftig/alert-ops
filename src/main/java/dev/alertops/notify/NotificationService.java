@@ -33,7 +33,7 @@ public class NotificationService {
 
 	private static final Duration MAX_FLAP_WINDOW = Duration.ofDays(7);
 
-	private static final int RECENT_DELIVERIES = 100;
+	private static final int RECENT_DELIVERIES = 50;
 
 	private final NotificationRepository repository;
 
@@ -55,9 +55,9 @@ public class NotificationService {
 		return this.repository.findAll().stream().filter(n -> scope.confines(n.matchers())).toList();
 	}
 
-	/** Recent deliveries for alerts the user may see. */
+	/** The latest deliveries for alerts the user may see. */
 	public List<Delivery> recentDeliveries(AccessScope scope) {
-		return this.deliveries.findRecent(RECENT_DELIVERIES).stream().filter(d -> scope.allows(d.labels())).toList();
+		return this.deliveries.findRecent(scope, RECENT_DELIVERIES);
 	}
 
 	public List<Delivery> deliveriesFor(long occurrenceId) {

@@ -4,8 +4,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import dev.alertops.alert.AccessScope;
 import dev.alertops.support.Json;
 import dev.alertops.support.Sql;
 
@@ -126,9 +129,12 @@ public class DeliveryRepository {
 				""").param("n", notificationId).param("dueBefore", Sql.ts(dueBefore)).query(Long.class).list();
 	}
 
-	public List<Delivery> findRecent(int limit) {
-		return this.jdbc.sql(SELECT_SQL + " order by d.id desc limit :limit")
-			.param("limit", limit)
+	/** The latest deliveries for alerts within the access scope, newest first. */
+	public List<Delivery> findRecent(AccessScope scope, int limit) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("limit", limit);
+		return this.jdbc.sql(SELECT_SQL + " where true" + scope.sqlCondition(params) + " order by d.id desc limit :limit")
+			.params(params)
 			.query(this.rowMapper)
 			.list();
 	}
