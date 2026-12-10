@@ -21,6 +21,7 @@ class ModularityTests {
 	@Test
 	void writeDocumentation() {
 		new Documenter(modules, Documenter.Options.defaults().withOutputFolder("docs/architecture"))
+			.writeAggregatingDocument()
 			.writeModulesAsPlantUml()
 			.writeIndividualModulesAsPlantUml()
 			.writeModuleCanvases();
