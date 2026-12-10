@@ -21,10 +21,11 @@ class ModularityTests {
 	@Test
 	void writeDocumentation() {
 		new Documenter(modules, Documenter.Options.defaults().withOutputFolder("docs/architecture"))
-			.writeAggregatingDocument()
 			.writeModulesAsPlantUml()
 			.writeIndividualModulesAsPlantUml()
-			.writeModuleCanvases();
+			.writeModuleCanvases()
+			// Last: it links the files written above (and earlier writes clear the folder).
+			.writeAggregatingDocument();
 	}
 
 }
