@@ -1,0 +1,27 @@
+@startuml
+title <size:24>Support</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
+  Container_Boundary("AlertOpsApplication.AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
+    Component(AlertOpsApplication.AlertOpsApplication.Support, "Support", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

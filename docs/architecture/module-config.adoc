@@ -1,0 +1,13 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.config`
+|Spring components
+|_Configuration properties_
+
+* `d.a.c.AlertOpsProperties`
+
+_Others_
+
+* `d.a.c.SecurityConfig`
+|===

@@ -1,0 +1,21 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.ingest`
+|Spring components
+|_Controllers_
+
+* `d.a.i.AlertmanagerWebhookController`
+
+_Services_
+
+* `d.a.i.IngestionService`
+
+_Repositories_
+
+* `d.a.i.InputEventRepository`
+|Bean references
+|* `d.a.a.AlertRepository` (in Alert)
+* `d.a.r.RuleMatcher` (in Rule)
+* `d.a.n.NotificationPlanner` (in Notify)
+|===

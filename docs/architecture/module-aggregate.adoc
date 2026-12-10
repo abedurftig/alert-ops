@@ -1,0 +1,15 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.aggregate`
+|Spring components
+|_Services_
+
+* `d.a.a.AggregationService`
+|Bean references
+|* `d.a.r.RuleService` (in Rule)
+* `d.a.a.ManualResolveService` (in Alert)
+* `d.a.a.FilterOptions` (in Alert)
+* `d.a.s.SilenceService` (in Silence)
+* `d.a.a.AlertRepository` (in Alert)
+|===

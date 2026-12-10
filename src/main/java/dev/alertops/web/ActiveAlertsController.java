@@ -8,7 +8,9 @@ import java.util.Map;
 import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.AlertState;
+import dev.alertops.alert.FilterOptions;
 import dev.alertops.alert.LabelFilter;
+import dev.alertops.support.Htmx;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;

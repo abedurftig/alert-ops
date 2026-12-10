@@ -4,8 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.RuleForm;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.MatcherRow;
+import dev.alertops.support.LocalPaths;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -57,7 +58,7 @@ class SilenceController {
 	@GetMapping("/silences/matcher-row")
 	String matcherRow(@RequestParam int index, Model model) {
 		model.addAttribute("index", index);
-		model.addAttribute("row", new RuleForm.MatcherRow("", MatchOp.EQUAL.symbol(), ""));
+		model.addAttribute("row", new MatcherRow("", MatchOp.EQUAL.symbol(), ""));
 		model.addAttribute("ops", MatchOp.values());
 		return "rules :: matcher-row";
 	}
@@ -112,7 +113,7 @@ class SilenceController {
 		}
 		long id = this.silences.create(form, authentication.getName());
 		redirect.addFlashAttribute("flash", "Silence #" + id + " created.");
-		return "redirect:" + (isLocalPath(back) ? back : "/silences");
+		return "redirect:" + (LocalPaths.isLocal(back) ? back : "/silences");
 	}
 
 	@PostMapping("/silences/{id}/expire")
@@ -133,14 +134,8 @@ class SilenceController {
 		model.addAttribute("ops", MatchOp.values());
 		model.addAttribute("durations", this.silences.durations());
 		model.addAttribute("maxDays", this.silences.maxDuration().toDays());
-		model.addAttribute("back", isLocalPath(back) ? back : null);
+		model.addAttribute("back", LocalPaths.isLocal(back) ? back : null);
 		return "silence-form";
-	}
-
-	/** Only paths on this server are followed after saving (no open redirect). */
-	static boolean isLocalPath(String path) {
-		return path != null && path.startsWith("/") && !path.startsWith("//") && !path.contains("\\")
-				&& path.chars().noneMatch(Character::isISOControl);
 	}
 
 }

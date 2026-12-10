@@ -1,0 +1,47 @@
+== AlertOpsApplication
+plantuml::components.puml[,,format=svg]
+
+== Config
+plantuml::module-config.puml[,,format=svg]
+include::module-config.adoc[]
+
+== Support
+plantuml::module-support.puml[,,format=svg]
+include::module-support.adoc[]
+
+== Matcher
+plantuml::module-matcher.puml[,,format=svg]
+include::module-matcher.adoc[]
+
+== Alert
+plantuml::module-alert.puml[,,format=svg]
+include::module-alert.adoc[]
+
+== Rule
+plantuml::module-rule.puml[,,format=svg]
+include::module-rule.adoc[]
+
+== Silence
+plantuml::module-silence.puml[,,format=svg]
+include::module-silence.adoc[]
+
+== Aggregate
+plantuml::module-aggregate.puml[,,format=svg]
+include::module-aggregate.adoc[]
+
+== Notify
+plantuml::module-notify.puml[,,format=svg]
+include::module-notify.adoc[]
+
+== Ingest
+plantuml::module-ingest.puml[,,format=svg]
+include::module-ingest.adoc[]
+
+== Retention
+plantuml::module-retention.puml[,,format=svg]
+include::module-retention.adoc[]
+
+== Web
+plantuml::module-web.puml[,,format=svg]
+include::module-web.adoc[]
+

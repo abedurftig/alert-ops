@@ -441,6 +441,10 @@ pre.json {
 .silenced-card { border-color: var(--muted); }
 .group-labels { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
 .row-actions { display: flex; gap: 6px; margin: 0; }
+.delivery-sent { background: var(--resolved-bg); color: var(--resolved); }
+.delivery-pending { background: var(--awaiting-bg); color: var(--awaiting); }
+.delivery-failed { background: var(--firing-bg); color: var(--firing); }
+.form-grid .flap-help { grid-column: span 3; margin: 0; }
 ul.plain { list-style: none; padding: 0; margin: 6px 0 0; }
 ul.plain li { margin: 4px 0; }
 

@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.Matcher;
 import dev.alertops.support.Json;
 import dev.alertops.support.Sql;
 import tools.jackson.core.type.TypeReference;

@@ -1,4 +1,4 @@
-package dev.alertops.rule;
+package dev.alertops.matcher;
 
 import java.util.List;
 import java.util.regex.PatternSyntaxException;
@@ -16,9 +16,9 @@ public final class MatcherValidation {
 	private MatcherValidation() {
 	}
 
-	public static void validate(List<RuleForm.MatcherRow> rows, Errors errors) {
+	public static void validate(List<MatcherRow> rows, Errors errors) {
 		for (int i = 0; i < rows.size(); i++) {
-			RuleForm.MatcherRow row = rows.get(i);
+			MatcherRow row = rows.get(i);
 			if (row == null || row.getLabel() == null || row.getLabel().isBlank()) {
 				continue;
 			}

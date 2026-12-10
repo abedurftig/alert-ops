@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.Matcher;
 
 /**
  * Mutes alerts whose labels match all {@link #matchers()} while the silence is active

@@ -1,4 +1,4 @@
-package dev.alertops.rule;
+package dev.alertops.matcher;
 
 import java.util.Map;
 import java.util.regex.Pattern;

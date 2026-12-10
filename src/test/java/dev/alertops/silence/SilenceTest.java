@@ -7,8 +7,9 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+import dev.alertops.support.LocalPaths;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,11 +98,11 @@ class SilenceTest {
 
 	@Test
 	void onlyLocalPathsAreFollowedAfterSaving() {
-		assertThat(SilenceController.isLocalPath("/aggregations/group?rule=all")).isTrue();
-		assertThat(SilenceController.isLocalPath("//evil.example")).isFalse();
-		assertThat(SilenceController.isLocalPath("https://evil.example")).isFalse();
-		assertThat(SilenceController.isLocalPath("/\\evil.example")).isFalse();
-		assertThat(SilenceController.isLocalPath(null)).isFalse();
+		assertThat(LocalPaths.isLocal("/aggregations/group?rule=all")).isTrue();
+		assertThat(LocalPaths.isLocal("//evil.example")).isFalse();
+		assertThat(LocalPaths.isLocal("https://evil.example")).isFalse();
+		assertThat(LocalPaths.isLocal("/\\evil.example")).isFalse();
+		assertThat(LocalPaths.isLocal(null)).isFalse();
 	}
 
 	private static Silence.Compiled silence(Matcher... matchers) {

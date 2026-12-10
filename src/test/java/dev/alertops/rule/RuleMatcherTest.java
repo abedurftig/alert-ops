@@ -1,5 +1,8 @@
 package dev.alertops.rule;
 
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;

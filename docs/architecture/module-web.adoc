@@ -1,0 +1,16 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.web`
+|Spring components
+|* `d.a.w.ViewHelpers`
+|Bean references
+|* `d.a.a.AlertRepository` (in Alert)
+* `d.a.a.FilterOptions` (in Alert)
+* `d.a.a.ManualResolveService` (in Alert)
+* `d.a.s.SilenceService` (in Silence)
+* `d.a.n.NotificationService` (in Notify)
+* `d.a.i.InputEventRepository` (in Ingest)
+* `d.a.s.Json` (in Support)
+* `d.a.c.AlertOpsProperties` (in Config)
+|===

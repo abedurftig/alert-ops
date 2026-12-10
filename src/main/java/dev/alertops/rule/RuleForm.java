@@ -3,6 +3,9 @@ package dev.alertops.rule;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+import dev.alertops.matcher.MatcherRow;
 import dev.alertops.support.Labels;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -154,49 +157,6 @@ public class RuleForm {
 
 	public void setMatchers(List<MatcherRow> matchers) {
 		this.matchers = matchers;
-	}
-
-	public static class MatcherRow {
-
-		private String label;
-
-		private String op = MatchOp.EQUAL.symbol();
-
-		private String value;
-
-		public MatcherRow() {
-		}
-
-		public MatcherRow(String label, String op, String value) {
-			this.label = label;
-			this.op = op;
-			this.value = value;
-		}
-
-		public String getLabel() {
-			return this.label;
-		}
-
-		public void setLabel(String label) {
-			this.label = label;
-		}
-
-		public String getOp() {
-			return this.op;
-		}
-
-		public void setOp(String op) {
-			this.op = op;
-		}
-
-		public String getValue() {
-			return this.value;
-		}
-
-		public void setValue(String value) {
-			this.value = value;
-		}
-
 	}
 
 }

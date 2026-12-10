@@ -4,7 +4,9 @@ import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertOccurrence;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.ManualResolveService;
+import dev.alertops.notify.NotificationService;
 import dev.alertops.silence.SilenceService;
+import dev.alertops.support.Htmx;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -28,10 +30,14 @@ class AlertController {
 
 	private final SilenceService silences;
 
-	AlertController(AlertRepository alerts, ManualResolveService resolveService, SilenceService silences) {
+	private final NotificationService notifications;
+
+	AlertController(AlertRepository alerts, ManualResolveService resolveService, SilenceService silences,
+			NotificationService notifications) {
 		this.alerts = alerts;
 		this.resolveService = resolveService;
 		this.silences = silences;
+		this.notifications = notifications;
 	}
 
 	@GetMapping("/alerts/{id}")
@@ -42,6 +48,7 @@ class AlertController {
 		model.addAttribute("history", this.alerts.findByFingerprint(occurrence.fingerprint(), 50));
 		model.addAttribute("silences",
 				occurrence.state().isOpen() ? this.silences.matchingAlert(occurrence.labels()) : java.util.List.of());
+		model.addAttribute("deliveries", this.notifications.deliveriesFor(id));
 		return "alert";
 	}
 

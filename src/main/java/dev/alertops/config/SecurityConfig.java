@@ -84,9 +84,11 @@ public class SecurityConfig {
 			.requestMatchers("/actuator/health/**", "/actuator/info", "/webjars/**", "/css/**", "/js/**",
 					"/favicon.svg", "/error")
 			.permitAll()
-			.requestMatchers(HttpMethod.POST, "/alerts/**", "/aggregations/group/resolve", "/silences/**")
+			.requestMatchers(HttpMethod.POST, "/alerts/**", "/aggregations/group/resolve", "/silences/**",
+					"/notifications/**")
 			.hasRole(ROLE_OPERATOR)
-			.requestMatchers("/silences/new", "/silences/matcher-row", "/silences/*/edit")
+			.requestMatchers("/silences/new", "/silences/matcher-row", "/silences/*/edit", "/notifications/new",
+					"/notifications/matcher-row", "/notifications/*/edit")
 			.hasRole(ROLE_OPERATOR)
 			.requestMatchers(HttpMethod.POST, "/rules/**")
 			.hasRole(ROLE_ADMIN)

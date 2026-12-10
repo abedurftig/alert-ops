@@ -1,4 +1,4 @@
-package dev.alertops.web;
+package dev.alertops.alert;
 
 import java.time.Clock;
 import java.time.Duration;

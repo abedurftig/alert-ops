@@ -3,8 +3,8 @@ package dev.alertops.alert;
 import java.util.HashMap;
 import java.util.Map;
 
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

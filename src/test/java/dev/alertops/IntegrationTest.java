@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import dev.alertops.notify.NotificationMatcher;
 import dev.alertops.rule.RuleMatcher;
 import org.junit.jupiter.api.BeforeEach;
 import tools.jackson.databind.json.JsonMapper;
@@ -46,11 +47,15 @@ public abstract class IntegrationTest {
 	@Autowired
 	private RuleMatcher ruleMatcher;
 
+	@Autowired
+	private NotificationMatcher notificationMatcher;
+
 	@BeforeEach
 	void cleanDatabase() {
-		this.jdbc.sql("truncate alert_event, alert_occurrence, input_event, handling_rule, silence restart identity cascade")
+		this.jdbc.sql("truncate notification_delivery, notification, alert_event, alert_occurrence, input_event, handling_rule, silence restart identity cascade")
 			.update();
 		this.ruleMatcher.invalidate();
+		this.notificationMatcher.invalidate();
 	}
 
 	protected ResultActions postWebhook(String json) throws Exception {

@@ -8,6 +8,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
@@ -71,6 +74,36 @@ public record AccessScope(Set<String> clusters, Set<String> namespaces) {
 			params.put("scopeNamespaces", List.copyOf(this.namespaces));
 		}
 		return sql.toString();
+	}
+
+	/**
+	 * Whether matchers confine what they select to this scope: for each restricted
+	 * dimension (cluster, namespace) there is an {@code =} matcher with an allowed value.
+	 * Because all matchers must match, nothing outside the scope can be selected.
+	 */
+	public boolean confines(List<Matcher> matchers) {
+		return pinned(this.clusters, LabelFilter.CLUSTER, matchers)
+				&& pinned(this.namespaces, LabelFilter.NAMESPACE, matchers);
+	}
+
+	/** Explains to a restricted user which matchers {@link #confines} requires. */
+	public String confinementHint() {
+		StringBuilder message = new StringBuilder("Your access is restricted, so this needs ");
+		if (!this.clusters.isEmpty()) {
+			message.append("a cluster=\"…\" matcher with one of: ").append(String.join(", ", this.clusters));
+		}
+		if (!this.clusters.isEmpty() && !this.namespaces.isEmpty()) {
+			message.append(" and ");
+		}
+		if (!this.namespaces.isEmpty()) {
+			message.append("a namespace=\"…\" matcher with one of: ").append(String.join(", ", this.namespaces));
+		}
+		return message.toString();
+	}
+
+	private static boolean pinned(Set<String> allowed, String label, List<Matcher> matchers) {
+		return allowed.isEmpty() || matchers.stream()
+			.anyMatch(m -> m.op() == MatchOp.EQUAL && m.label().equals(label) && allowed.contains(m.value()));
 	}
 
 	/** Two-line description for a tooltip: {@code "Clusters: a, b\nNamespaces: c"}. */

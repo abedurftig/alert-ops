@@ -1,4 +1,4 @@
-package dev.alertops.web;
+package dev.alertops.support;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -3,8 +3,9 @@ package dev.alertops.web;
 import java.util.List;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.ingest.InputEventRepository;
 import dev.alertops.ingest.InputEventRepository.InputEventSummary;
+import dev.alertops.ingest.InputEventRepository;
+import dev.alertops.support.Htmx;
 import dev.alertops.support.Json;
 import jakarta.servlet.http.HttpServletRequest;
 

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::main})}">
+<head><title>Notifications · alert-ops</title></head>
+<body>
+<main class="container">
+  <div class="page-head">
+    <h1>Notifications</h1>
+    <div class="actions" th:if="${currentUser.operator()}">
+      <a class="btn primary" th:href="@{/notifications/new}">New notification</a>
+    </div>
+  </div>
+  <p class="muted">A notification is sent for alerts whose labels match all its matchers: when an alert starts firing,
+    optionally repeated while it stays open and when it is resolved. With a flapping threshold, it is sent only when an
+    aggregation group fired that often within the window. Silenced alerts and disabled notifications are skipped.
+    For now, messages are written to the server log instead of being sent.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="table-wrap" th:if="${!notifications.isEmpty()}">
+    <table>
+      <thead>
+      <tr><th>Name</th><th>Matchers</th><th>Outputs</th><th>Triggers</th><th th:if="${currentUser.operator()}"></th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="n : ${notifications}" th:classappend="${!n.enabled()} ? 'disabled'" th:id="|notification-${n.id()}|">
+        <td>
+          <span class="strong" th:text="${n.name()}">Name</span>
+          <span th:if="${!n.enabled()}" class="badge">disabled</span>
+        </td>
+        <td><span th:replace="~{fragments :: matchers(${n.matchers()})}"></span></td>
+        <td><div th:each="o : ${n.outputs()}" class="small" th:text="${o}">Email: a@b</div></td>
+        <td class="small" th:text="${n.triggersText()}">every firing</td>
+        <td th:if="${currentUser.operator()}">
+          <div class="row-actions">
+            <a class="btn small" th:href="@{/notifications/{id}/edit(id=${n.id()})}">Edit</a>
+            <form method="post" th:action="@{/notifications/{id}/enabled(id=${n.id()})}">
+              <input type="hidden" name="enabled" th:value="${!n.enabled()}">
+              <button type="submit" class="btn small" th:text="${n.enabled()} ? 'Disable' : 'Enable'">Disable</button>
+            </form>
+            <form method="post" th:action="@{/notifications/{id}/delete(id=${n.id()})}">
+              <button type="submit" class="btn small danger"
+                      onclick="return confirm('Delete this notification and its delivery history?')">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" th:if="${notifications.isEmpty()}">No notifications yet.</p>
+
+  <h2>Recent deliveries</h2>
+  <div th:replace="~{notifications :: deliveries(${deliveries}, true)}"></div>
+  <p class="empty" th:if="${deliveries.isEmpty()}">Nothing sent yet.</p>
+</main>
+
+<!-- ===== Fragments ===== -->
+
+<div th:fragment="deliveries(list, showAlert)" class="table-wrap" th:if="${!list.isEmpty()}">
+  <table>
+    <thead>
+    <tr>
+      <th>Queued</th><th>Notification</th><th>Kind</th><th th:if="${showAlert}">Alert</th><th>Output</th>
+      <th>Status</th><th>Sent</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="d : ${list}">
+      <td th:title="${@fmt.ts(d.createdAt())}" th:text="${@fmt.ago(d.createdAt())}">1m ago</td>
+      <td th:text="${d.notificationName()}">name</td>
+      <td>
+        <span th:text="${d.kind()}">FIRING</span>
+        <div class="muted small" th:if="${d.detail() != null}" th:text="${d.detail()}"></div>
+      </td>
+      <td th:if="${showAlert}"><a th:href="@{/alerts/{id}(id=${d.occurrenceId()})}" th:text="${d.alertname()}">alert</a></td>
+      <td class="small" th:text="${d.output()}">Email: a@b</td>
+      <td>
+        <span class="badge" th:classappend="${'delivery-' + d.status().cssClass()}" th:text="${d.status().displayName()}">Sent</span>
+        <div class="muted small" th:if="${d.attempts() > 0}"
+             th:text="|${d.attempts()} failed attempt(s)${d.error() != null ? ': ' + d.error() : ''}|"></div>
+      </td>
+      <td th:title="${@fmt.ts(d.sentAt())}" th:text="${d.sentAt() != null ? @fmt.ago(d.sentAt()) : '–'}">–</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
