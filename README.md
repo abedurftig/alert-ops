@@ -1,4 +1,4 @@
-# alert-ops
+# <img src="src/main/resources/static/favicon.svg" width="32" height="32" align="absmiddle" alt=""> alert-ops
 
 Collects every webhook call (input event) from a Prometheus **Alertmanager** webhook receiver and adds what Alertmanager does not do:
 
