@@ -60,6 +60,10 @@ alertops:
     # Public URL of the UI, used for links in notification messages.
     base-url: ${ALERTOPS_BASE_URL:}
     delivery-retention: 30d
+  aggregations:
+    # Labels the "All alerts" aggregation groups by when no group-by is given: the labels
+    # that identify a workload in your setup (comma-separated in the environment variable).
+    all-group-by: ${ALERTOPS_AGGREGATIONS_ALL_GROUP_BY:alertname,cluster,namespace,container}
   ui:
     zone: ${ALERTOPS_UI_ZONE:}
 

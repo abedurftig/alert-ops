@@ -10,16 +10,17 @@ import java.util.stream.Collectors;
 
 import dev.alertops.alert.AccessScope;
 import dev.alertops.alert.AlertOccurrence;
+import dev.alertops.alert.FilterOptions;
 import dev.alertops.alert.LabelFilter;
 import dev.alertops.alert.ManualResolveService;
+import dev.alertops.config.AlertOpsProperties;
 import dev.alertops.rule.HandlingRule;
 import dev.alertops.rule.RuleMatch;
 import dev.alertops.rule.RuleService;
 import dev.alertops.silence.Silence;
 import dev.alertops.silence.SilenceService;
-import dev.alertops.support.Labels;
-import dev.alertops.alert.FilterOptions;
 import dev.alertops.support.Htmx;
+import dev.alertops.support.Labels;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.security.core.Authentication;
@@ -33,9 +34,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class AggregationController {
 
-	/** Default grouping when looking at all alerts: the typical "flapping workload" key. */
-	static final List<String> DEFAULT_ALL_GROUP_BY = List.of("alertname", "cluster", "namespace", "container");
-
 	private static final String LABEL_PARAM_PREFIX = "l.";
 
 	private final AggregationService aggregations;
@@ -48,13 +46,17 @@ class AggregationController {
 
 	private final SilenceService silences;
 
+	/** Default grouping when looking at all alerts (configurable, see AlertOpsProperties.Aggregations). */
+	private final List<String> allGroupBy;
+
 	AggregationController(AggregationService aggregations, RuleService rules, ManualResolveService resolveService,
-			FilterOptions filterOptions, SilenceService silences) {
+			FilterOptions filterOptions, SilenceService silences, AlertOpsProperties properties) {
 		this.aggregations = aggregations;
 		this.rules = rules;
 		this.resolveService = resolveService;
 		this.filterOptions = filterOptions;
 		this.silences = silences;
+		this.allGroupBy = properties.aggregations().allGroupBy();
 	}
 
 	@GetMapping("/aggregations")
@@ -147,9 +149,9 @@ class AggregationController {
 		return new AggregationQuery(scope, TimeWindow.fromKey(window), effective, filter);
 	}
 
-	private static List<String> defaultGroupBy(RuleScope scope, List<HandlingRule> allRules) {
+	private List<String> defaultGroupBy(RuleScope scope, List<HandlingRule> allRules) {
 		return switch (scope.kind()) {
-			case ALL -> DEFAULT_ALL_GROUP_BY;
+			case ALL -> this.allGroupBy;
 			case DEFAULT -> RuleMatch.DEFAULT.groupBy();
 			case RULE -> allRules.stream()
 				.filter(r -> r.id().equals(scope.ruleId()))

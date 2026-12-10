@@ -1,13 +1,13 @@
 == AlertOpsApplication
 plantuml::components.puml[,,format=svg]
 
-== Config
-plantuml::module-config.puml[,,format=svg]
-include::module-config.adoc[]
-
 == Support
 plantuml::module-support.puml[,,format=svg]
 include::module-support.adoc[]
+
+== Config
+plantuml::module-config.puml[,,format=svg]
+include::module-config.adoc[]
 
 == Matcher
 plantuml::module-matcher.puml[,,format=svg]

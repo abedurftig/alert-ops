@@ -108,6 +108,7 @@ The webhook requires a JWT that is issued by the configured realm and carries th
 | `alertops.retention.resolved-occurrences` | `180d` | How long closed occurrences are kept. Open ones are never deleted. |
 | `alertops.retention.cron` | `0 15 3 * * *` | When the retention job runs |
 | `alertops.rules.reapply-window` | `30d` | Occurrences re-assigned when a rule changes |
+| `ALERTOPS_AGGREGATIONS_ALL_GROUP_BY` | `alertname,cluster,namespace,container` | Labels the *All alerts* aggregation groups by when no group-by is entered. Set them to the labels that identify a workload in your setup. |
 | `ALERTOPS_UI_ZONE` | system zone | Time zone used in the UI |
 
 Keycloak endpoints are configured explicitly instead of through issuer discovery, so the app starts even when Keycloak is not reachable yet.

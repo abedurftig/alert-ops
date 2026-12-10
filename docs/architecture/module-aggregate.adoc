@@ -11,5 +11,6 @@
 * `d.a.a.ManualResolveService` (in Alert)
 * `d.a.a.FilterOptions` (in Alert)
 * `d.a.s.SilenceService` (in Silence)
+* `d.a.c.AlertOpsProperties` (in Config)
 * `d.a.a.AlertRepository` (in Alert)
 |===

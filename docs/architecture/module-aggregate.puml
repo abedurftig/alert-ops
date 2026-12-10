@@ -18,6 +18,7 @@ top to bottom direction
 System_Boundary("AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
   Container_Boundary("AlertOpsApplication.AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
     Component(AlertOpsApplication.AlertOpsApplication.Support, "Support", $techn="Module", $descr="", $tags="", $link="")
+    Component(AlertOpsApplication.AlertOpsApplication.Config, "Config", $techn="Module", $descr="", $tags="", $link="")
     Component(AlertOpsApplication.AlertOpsApplication.Alert, "Alert", $techn="Module", $descr="", $tags="", $link="")
     Component(AlertOpsApplication.AlertOpsApplication.Rule, "Rule", $techn="Module", $descr="", $tags="", $link="")
     Component(AlertOpsApplication.AlertOpsApplication.Silence, "Silence", $techn="Module", $descr="", $tags="", $link="")
@@ -26,15 +27,19 @@ System_Boundary("AlertOpsApplication_boundary", "AlertOpsApplication", $tags="")
 
 }
 
+Rel(AlertOpsApplication.AlertOpsApplication.Config, AlertOpsApplication.AlertOpsApplication.Support, "depends on", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Alert, AlertOpsApplication.AlertOpsApplication.Support, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Rule, AlertOpsApplication.AlertOpsApplication.Support, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Rule, AlertOpsApplication.AlertOpsApplication.Alert, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Rule, AlertOpsApplication.AlertOpsApplication.Config, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Silence, AlertOpsApplication.AlertOpsApplication.Alert, "depends on", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Silence, AlertOpsApplication.AlertOpsApplication.Support, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Silence, AlertOpsApplication.AlertOpsApplication.Config, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Aggregate, AlertOpsApplication.AlertOpsApplication.Support, "depends on", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Aggregate, AlertOpsApplication.AlertOpsApplication.Rule, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Aggregate, AlertOpsApplication.AlertOpsApplication.Alert, "uses", $techn="", $tags="", $link="")
 Rel(AlertOpsApplication.AlertOpsApplication.Aggregate, AlertOpsApplication.AlertOpsApplication.Silence, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Aggregate, AlertOpsApplication.AlertOpsApplication.Config, "uses", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes
