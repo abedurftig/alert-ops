@@ -6,6 +6,7 @@ import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.ManualResolveService;
 import dev.alertops.notify.NotificationService;
 import dev.alertops.silence.SilenceService;
+import dev.alertops.support.Htmx;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 

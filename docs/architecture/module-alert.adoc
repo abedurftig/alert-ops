@@ -1,0 +1,19 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.alert`
+|Spring components
+|_Services_
+
+* `d.a.a.ManualResolveService`
+
+_Repositories_
+
+* `d.a.a.AlertRepository`
+
+_Others_
+
+* `d.a.a.FilterOptions`
+|Bean references
+|* `d.a.s.Json` (in Support)
+|===

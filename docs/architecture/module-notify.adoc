@@ -1,0 +1,33 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.notify`
+|Spring components
+|_Services_
+
+* `d.a.n.NotificationPlanner`
+* `d.a.n.NotificationService`
+
+_Repositories_
+
+* `d.a.n.DeliveryRepository`
+* `d.a.n.NotificationRepository`
+
+_Event listeners_
+
+* `d.a.n.NotificationDispatcher`
+
+_Others_
+
+* `d.a.n.NotificationSender` (via `d.a.n.LoggingSender`)
+* `d.a.n.NotificationMatcher`
+* `d.a.n.RepeatJob`
+|Bean references
+|* `d.a.s.Json` (in Support)
+* `d.a.a.AlertRepository` (in Alert)
+* `d.a.s.SilenceService` (in Silence)
+* `d.a.c.AlertOpsProperties` (in Config)
+|Events listened to
+|* `d.a.n.DeliveriesEnqueued` 
+* `d.a.a.OccurrenceResolvedManually` 
+|===

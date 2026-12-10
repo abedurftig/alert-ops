@@ -1,0 +1,21 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.rule`
+|Spring components
+|_Services_
+
+* `d.a.r.RuleService`
+
+_Repositories_
+
+* `d.a.r.RuleRepository`
+
+_Others_
+
+* `d.a.r.RuleMatcher`
+|Bean references
+|* `d.a.s.Json` (in Support)
+* `d.a.a.AlertRepository` (in Alert)
+* `d.a.c.AlertOpsProperties` (in Config)
+|===

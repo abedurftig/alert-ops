@@ -1,0 +1,16 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.silence`
+|Spring components
+|_Services_
+
+* `d.a.s.SilenceService`
+
+_Repositories_
+
+* `d.a.s.SilenceRepository`
+|Bean references
+|* `d.a.s.Json` (in Support)
+* `d.a.c.AlertOpsProperties` (in Config)
+|===

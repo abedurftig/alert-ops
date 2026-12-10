@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
-import dev.alertops.rule.RuleForm.MatcherRow;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+import dev.alertops.matcher.MatcherRow;
 import dev.alertops.support.Durations;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

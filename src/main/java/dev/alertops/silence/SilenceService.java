@@ -8,8 +8,8 @@ import java.util.Map;
 
 import dev.alertops.alert.AccessScope;
 import dev.alertops.config.AlertOpsProperties;
-import dev.alertops.rule.Matcher;
-import dev.alertops.rule.MatcherValidation;
+import dev.alertops.matcher.Matcher;
+import dev.alertops.matcher.MatcherValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -1,0 +1,12 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`dev.alertops.retention`
+|Spring components
+|* `d.a.r.RetentionJob`
+|Bean references
+|* `d.a.i.InputEventRepository` (in Ingest)
+* `d.a.a.AlertRepository` (in Alert)
+* `d.a.n.DeliveryRepository` (in Notify)
+* `d.a.c.AlertOpsProperties` (in Config)
+|===

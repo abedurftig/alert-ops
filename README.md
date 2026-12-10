@@ -126,14 +126,39 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 export TESTCONTAINERS_HOST_OVERRIDE=$(colima ls -j | jq -r .address)
 ```
 
-Code layout (`dev.alertops`):
+Code layout (`dev.alertops`). Each package is a [Spring Modulith](https://spring.io/projects/spring-modulith) application module:
 
 | Package | Contents |
 |---|---|
 | `ingest` | webhook controller, payload records, `IngestionService`, raw input event log |
-| `alert` | occurrences, state machine (SQL upserts), manual resolve |
-| `rule` | matchers, rule matching and cache, rule CRUD and preview |
+| `alert` | occurrences, state machine (SQL upserts), manual resolve (publishes `OccurrenceResolvedManually`), label filter |
+| `rule` | rule matching and cache, rule CRUD and preview |
+| `matcher` | Alertmanager-style label matchers and their form rows/validation (shared by rules, silences, notifications) |
+| `silence` | silences for alerts and aggregation groups |
+| `notify` | notifications: planning, delivery queue, dispatch, repeats |
 | `aggregate` | grouping and counting queries, sparkline data |
-| `web` | page controllers, view helpers, HTMX helpers |
+| `web` | page controllers, view helpers |
 | `config` | security (two filter chains), properties |
+| `support` | small shared helpers (JSON, SQL, labels, durations, HTMX, local paths) |
 | `retention` | scheduled cleanup |
+
+### Architecture
+
+`ModularityTests` checks the module structure with `ApplicationModules.verify()`: there must be no dependency cycles between modules and no access to another module's internal (sub-package) types. Dependencies point downwards only:
+
+```
+web, retention
+  └─ ingest, aggregate
+       └─ notify, silence
+            └─ rule
+                 └─ alert
+                      └─ matcher, config, support
+```
+
+Where a lower module has to trigger something higher up, it publishes an application event, which is handled synchronously in the same transaction. For example, `alert` publishes `OccurrenceResolvedManually` and `notify` listens to it.
+
+The same test writes the module diagrams (C4 PlantUML) and module canvases to [`docs/architecture`](docs/architecture). It starts with [`components.puml`](docs/architecture/components.puml) for the whole application, and there is one `module-*.puml` and one `module-*.adoc` per module. Regenerate them with:
+
+```bash
+./mvnw test -Dtest=ModularityTests
+```

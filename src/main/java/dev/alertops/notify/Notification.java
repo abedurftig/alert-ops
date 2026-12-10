@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.Matcher;
 import dev.alertops.support.Durations;
 
 /**

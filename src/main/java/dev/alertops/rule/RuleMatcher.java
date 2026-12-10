@@ -1,5 +1,7 @@
 package dev.alertops.rule;
 
+import dev.alertops.matcher.Matcher;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

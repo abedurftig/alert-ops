@@ -1,4 +1,4 @@
-package dev.alertops.web;
+package dev.alertops.support;
 
 /**
  * Checks return paths taken from request parameters before redirecting to them.

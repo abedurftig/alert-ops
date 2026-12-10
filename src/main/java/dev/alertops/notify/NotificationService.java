@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.rule.MatcherValidation;
+import dev.alertops.matcher.MatcherValidation;
 import dev.alertops.support.Durations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

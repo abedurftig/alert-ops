@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
 import dev.alertops.support.Labels;
 
 /**

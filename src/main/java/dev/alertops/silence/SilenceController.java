@@ -4,9 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.RuleForm;
-import dev.alertops.web.LocalPaths;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.MatcherRow;
+import dev.alertops.support.LocalPaths;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -58,7 +58,7 @@ class SilenceController {
 	@GetMapping("/silences/matcher-row")
 	String matcherRow(@RequestParam int index, Model model) {
 		model.addAttribute("index", index);
-		model.addAttribute("row", new RuleForm.MatcherRow("", MatchOp.EQUAL.symbol(), ""));
+		model.addAttribute("row", new MatcherRow("", MatchOp.EQUAL.symbol(), ""));
 		model.addAttribute("ops", MatchOp.values());
 		return "rules :: matcher-row";
 	}

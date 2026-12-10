@@ -4,26 +4,26 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 
-import dev.alertops.notify.NotificationPlanner;
-
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manual resolution of sticky alerts by an operator.
+ * Manual resolution of sticky alerts by an operator. Publishes
+ * {@link OccurrenceResolvedManually} for each occurrence it resolves.
  */
 @Service
 public class ManualResolveService {
 
 	private final AlertRepository repository;
 
-	private final NotificationPlanner notifications;
+	private final ApplicationEventPublisher events;
 
 	private final Clock clock;
 
-	public ManualResolveService(AlertRepository repository, NotificationPlanner notifications, Clock clock) {
+	public ManualResolveService(AlertRepository repository, ApplicationEventPublisher events, Clock clock) {
 		this.repository = repository;
-		this.notifications = notifications;
+		this.events = events;
 		this.clock = clock;
 	}
 
@@ -39,7 +39,7 @@ public class ManualResolveService {
 		if (resolved) {
 			this.repository.insertEvent(occurrenceId, null, now, AlertEvent.Type.MANUAL_RESOLVE, user, normalized);
 			this.repository.findById(occurrenceId)
-				.ifPresent(o -> this.notifications.resolvedManually(occurrenceId, o.labels(), now));
+				.ifPresent(o -> this.events.publishEvent(new OccurrenceResolvedManually(occurrenceId, o.labels(), now)));
 		}
 		return resolved;
 	}

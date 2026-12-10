@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.alertops.IntegrationTest;
+import dev.alertops.matcher.Matcher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

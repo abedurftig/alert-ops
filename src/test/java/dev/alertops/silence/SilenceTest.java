@@ -7,9 +7,9 @@ import java.util.Map;
 import java.util.Set;
 
 import dev.alertops.alert.AccessScope;
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
-import dev.alertops.web.LocalPaths;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
+import dev.alertops.support.LocalPaths;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

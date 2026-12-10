@@ -17,7 +17,8 @@ import dev.alertops.alert.AlertOccurrence;
 import dev.alertops.alert.AlertRepository;
 import dev.alertops.alert.AlertState;
 import dev.alertops.alert.ManualResolveService;
-import dev.alertops.rule.MatchOp;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.MatcherRow;
 import dev.alertops.rule.RuleForm;
 import dev.alertops.rule.RuleService;
 import org.junit.jupiter.api.Test;
@@ -202,7 +203,7 @@ class AlertLifecycleIntegrationTest extends IntegrationTest {
 		form.setName(name);
 		form.setSticky(sticky);
 		form.setGroupBy("alertname, namespace");
-		form.getMatchers().add(new RuleForm.MatcherRow(label, op.symbol(), value));
+		form.getMatchers().add(new MatcherRow(label, op.symbol(), value));
 		return this.rules.create(form, "test");
 	}
 

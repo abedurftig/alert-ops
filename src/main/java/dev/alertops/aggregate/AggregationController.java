@@ -18,8 +18,8 @@ import dev.alertops.rule.RuleService;
 import dev.alertops.silence.Silence;
 import dev.alertops.silence.SilenceService;
 import dev.alertops.support.Labels;
-import dev.alertops.web.FilterOptions;
-import dev.alertops.web.Htmx;
+import dev.alertops.alert.FilterOptions;
+import dev.alertops.support.Htmx;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.security.core.Authentication;

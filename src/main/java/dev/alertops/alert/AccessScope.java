@@ -8,8 +8,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
-import dev.alertops.rule.MatchOp;
-import dev.alertops.rule.Matcher;
+import dev.alertops.matcher.MatchOp;
+import dev.alertops.matcher.Matcher;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;

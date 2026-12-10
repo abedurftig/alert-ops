@@ -7,6 +7,7 @@ import java.util.Map;
 
 import dev.alertops.alert.AlertRepository.UpsertResult;
 import dev.alertops.alert.AlertState;
+import dev.alertops.alert.OccurrenceResolvedManually;
 import dev.alertops.rule.RuleMatch;
 import dev.alertops.support.Durations;
 import dev.alertops.support.Sql;
@@ -14,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -59,9 +61,13 @@ public class NotificationPlanner {
 		}
 	}
 
-	/** Called when an operator resolved a (sticky) occurrence. */
-	public void resolvedManually(long occurrenceId, Map<String, String> labels, Instant now) {
-		resolved(occurrenceId, labels, now);
+	/**
+	 * An operator resolved a (sticky) occurrence. Runs synchronously, so the deliveries
+	 * are added in the resolving transaction.
+	 */
+	@EventListener
+	void resolvedManually(OccurrenceResolvedManually event) {
+		resolved(event.occurrenceId(), event.labels(), event.resolvedAt());
 	}
 
 	/** Adds a repeat of a still open occurrence (see {@link RepeatJob}). */

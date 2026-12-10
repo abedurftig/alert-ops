@@ -71,7 +71,7 @@ public class AlertRepository {
 	 * event was never seen, the occurrence is created directly in that state.
 	 */
 	public UpsertResult upsertResolved(OccurrenceUpsert u) {
-		AlertState target = u.rule().sticky() ? AlertState.AWAITING_MANUAL_RESOLVE : AlertState.RESOLVED;
+		AlertState target = u.sticky() ? AlertState.AWAITING_MANUAL_RESOLVE : AlertState.RESOLVED;
 		Map<String, Object> params = params(u);
 		params.put("state", target.name());
 		params.put("endsAt", Sql.ts((u.endsAt() != null) ? u.endsAt() : u.receivedAt()));
@@ -284,8 +284,8 @@ public class AlertRepository {
 		params.put("generatorUrl", u.generatorUrl());
 		params.put("startsAt", Sql.ts(u.startsAt()));
 		params.put("receivedAt", Sql.ts(u.receivedAt()));
-		params.put("ruleId", new SqlParameterValue(Types.BIGINT, u.rule().ruleId()));
-		params.put("sticky", u.rule().sticky());
+		params.put("ruleId", new SqlParameterValue(Types.BIGINT, u.ruleId()));
+		params.put("sticky", u.sticky());
 		return params;
 	}
 

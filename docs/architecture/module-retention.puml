@@ -1,0 +1,41 @@
+@startuml
+title <size:24>Retention</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
+  Container_Boundary("AlertOpsApplication.AlertOpsApplication_boundary", "AlertOpsApplication", $tags="") {
+    Component(AlertOpsApplication.AlertOpsApplication.Notify, "Notify", $techn="Module", $descr="", $tags="", $link="")
+    Component(AlertOpsApplication.AlertOpsApplication.Ingest, "Ingest", $techn="Module", $descr="", $tags="", $link="")
+    Component(AlertOpsApplication.AlertOpsApplication.Retention, "Retention", $techn="Module", $descr="", $tags="", $link="")
+    Component(AlertOpsApplication.AlertOpsApplication.Config, "Config", $techn="Module", $descr="", $tags="", $link="")
+    Component(AlertOpsApplication.AlertOpsApplication.Alert, "Alert", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(AlertOpsApplication.AlertOpsApplication.Notify, AlertOpsApplication.AlertOpsApplication.Alert, "listens to", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Notify, AlertOpsApplication.AlertOpsApplication.Alert, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Notify, AlertOpsApplication.AlertOpsApplication.Config, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Ingest, AlertOpsApplication.AlertOpsApplication.Alert, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Ingest, AlertOpsApplication.AlertOpsApplication.Notify, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Retention, AlertOpsApplication.AlertOpsApplication.Ingest, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Retention, AlertOpsApplication.AlertOpsApplication.Alert, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Retention, AlertOpsApplication.AlertOpsApplication.Notify, "uses", $techn="", $tags="", $link="")
+Rel(AlertOpsApplication.AlertOpsApplication.Retention, AlertOpsApplication.AlertOpsApplication.Config, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

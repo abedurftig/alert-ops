@@ -52,7 +52,7 @@ public class IngestionService {
 			RuleMatch rule = this.ruleMatcher.match(alert.labels());
 			OccurrenceUpsert upsert = new OccurrenceUpsert(alert.effectiveFingerprint(), alert.alertname(),
 					alert.labels(), alert.annotations(), alert.generatorURL(), alert.startsAt(),
-					alert.effectiveEndsAt(), rule, now);
+					alert.effectiveEndsAt(), rule.ruleId(), rule.sticky(), now);
 			UpsertResult result;
 			AlertEvent.Type type;
 			if (alert.isResolved()) {
