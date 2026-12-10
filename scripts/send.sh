@@ -2,7 +2,7 @@
 # Sends one Alertmanager webhook notification (firing or resolved) to alert-ops, using the
 # current time.
 #
-# Usage: scripts/send <firing|resolved> <kind> <cluster> <namespace>
+# Usage: scripts/send.sh <firing|resolved> <kind> <cluster> <namespace>
 #
 #   firing      starts a new episode now (or repeats the open one, like Alertmanager does)
 #   resolved    resolves the open episode now
@@ -14,7 +14,7 @@
 #
 # A firing and the resolved after it belong to the same episode (same fingerprint and
 # startsAt). The open episode's startsAt is kept in $STATE_DIR, so
-#   send firing flapping k8s_prod ccg-eai; send resolved flapping k8s_prod ccg-eai
+#   send.sh firing flapping k8s_prod ccg-eai; send.sh resolved flapping k8s_prod ccg-eai
 # repeated twice gives two episodes a few seconds apart.
 #
 # Environment:
