@@ -150,6 +150,8 @@ h2 { font-size: 15px; margin: 24px 0 8px; }
 .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; flex: 1; }
 .page-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .page-head .actions { margin-left: auto; display: flex; gap: 8px; }
+/* A heading followed by a line of plain text: the texts share a baseline. */
+.page-head.baseline { align-items: baseline; }
 .crumbs { margin: 0 0 8px; font-size: 13px; }
 .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; }
 .muted { color: var(--muted); }

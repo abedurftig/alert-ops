@@ -6,7 +6,7 @@
   <p class="crumbs">
     <a th:href="@{/aggregations(rule=${query.scope().key()}, window=${query.window().key()}, groupBy=${query.groupByText()})} + ${query.filter().queryString().isEmpty() ? '' : '&' + query.filter().queryString()}">← Aggregations</a>
   </p>
-  <div class="page-head">
+  <div class="page-head baseline">
     <h1>Alert group</h1>
     <span class="muted" th:text="|${scopeName} · ${query.window().label()}|">All alerts · Last 24 hours</span>
   </div>
